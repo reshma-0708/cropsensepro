@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropSense Pro - Smart Farming Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1a4d2e',
+                        secondary: '#4f772d',
+                        accent: '#90a955',
+                        light: '#ecf39e',
+                        cream: '#fefae0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 0.2);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #1a4d2e 0%, #4f772d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .lang-toggle {
+            position: relative;
+            width: 140px;
+            height: 40px;
+            background: rgba(26, 77, 46, 0.1);
+            border-radius: 20px;
+            padding: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .lang-toggle.active {
+            background: rgba(26, 77, 46, 0.2);
+        }
+        .lang-slider {
+            position: absolute;
+            width: 66px;
+            height: 32px;
+            background: #1a4d2e;
+            border-radius: 16px;
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .lang-toggle.active .lang-slider {
+            transform: translateX(66px);
+        }
+        .lang-option {
+            position: absolute;
+            width: 66px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+            color: #1a4d2e;
+            transition: color 0.3s;
+        }
+        .lang-option.left { left: 4px; }
+        .lang-option.right { right: 4px; }
+        
+        .lang-toggle.active .lang-option.left { color: #1a4d2e; }
+        .lang-toggle.active .lang-option.right { color: white; }
+        .lang-toggle:not(.active) .lang-option.left { color: white; }
+        .lang-toggle:not(.active) .lang-option.right { color: #1a4d2e; }
+
+        /* Smooth transitions for text changes */
+        .translatable {
+            transition: opacity 0.2s ease;
+        }
+        .translatable.changing {
+            opacity: 0;
+        }
+        
+        /* Malayalam specific adjustments */
+        [lang="ml"] .translatable {
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+            line-height: 1.6;
+        }
+        [lang="ml"] h1, [lang="ml"] h2, [lang="ml"] h3 {
+            font-family: 'Noto Sans Malayalam', 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="font-sans bg-cream text-gray-800 overflow-x-hidden" lang="en">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4 px-6 lg:px-12 bg-white/90 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+        
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white">
+                <i class="fas fa-leaf text-lg"></i>
+            </div>
+            <span class="text-2xl font-serif font-bold text-primary translatable" data-key="brand">CropSense Pro</span>
+        </a>
+        
+        <!-- Desktop Menu -->
+        <div class="hidden md:flex items-center gap-8">
+            <a href="new.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navHome">Home</a>
+            <a href="about.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navAbout">About</a>
+            <a href="crops.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navCrops">Crops</a>
+            <a href="#features" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navFeatures">Features</a>
+            <a href="contact.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navContact">Contact</a>
+            
+            
+        </div>
+
+        <!-- Right Side -->
+        <div class="flex items-center gap-4">
+            <div class="lang-toggle" id="langToggle" onclick="toggleLanguage()">
+                <div class="lang-option left">English</div>
+                <div class="lang-option right">മലയാളം</div>
+                <div class="lang-slider" id="langSlider">English</div>
+            </div>
+
+            <button onclick="window.location.href='login.html'" class="hidden md:block px-6 py-2 border-2 border-primary text-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all duration-300 translatable" data-key="loginBtn">
+                Log In
+            </button>
+            <button onclick="window.location.href='crops.html'" class="px-6 py-2 bg-primary text-white rounded-full font-medium hover:bg-secondary transition-all duration-300 shadow-lg hover:shadow-xl translatable" data-key="getStarted">
+                Get Started
+            </button>
+        </div>
+    </div>
+</nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center pt-28 pb-12 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-green-50/50 to-cream -z-10"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-accent/20 rounded-full blur-3xl -z-10"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/80 rounded-full border border-primary/20 text-primary text-sm font-medium">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="translatable" data-key="currentCrop">Currently Supporting: Cardamom</span>
+                </div>
+                
+                <h1 class="text-5xl lg:text-7xl font-serif font-bold leading-tight text-primary">
+                    <span class="translatable" data-key="heroTitle1">Cultivate Smarter,</span><br>
+                    <span class="text-gradient italic translatable" data-key="heroTitle2">Harvest Better</span>
+                </h1>
+                
+                <p class="text-xl text-gray-600 leading-relaxed max-w-lg translatable" data-key="heroDesc">
+                    "Monitor, Diagnose, Cultivate" — Your intelligent companion for every phase of farming. From disease detection to market predictions, we've got you covered.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="window.location.href='farmerselect.html'" class="group px-8 py-4 bg-primary text-white rounded-full font-semibold text-lg hover:bg-secondary transition-all duration-300 shadow-xl hover:shadow-2xl flex items-center gap-2">
+                        <span class="translatable" data-key="startFarming">Start Farming Smart</span>
+                        <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    
+                        <button onclick="window.location.href='demo.html'"
+        class="px-8 py-4 border-2 border-primary/30 text-primary rounded-full font-semibold text-lg hover:border-primary hover:bg-primary/5 transition-all duration-300 translatable" 
+        data-key="watchDemo">
+    Watch Demo
+</button>
+ 
+  </button>
+</a>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-6 pt-4">
+                    <div class="flex -space-x-3">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full border-2 border-white" alt="Farmer">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full border-2 border-white" alt="Farmer">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full border-2 border-white" alt="Farmer">
+                    </div>
+                    <div class="text-sm">
+                        <p class="font-semibold text-gray-800 translatable" data-key="trustedBy">Trusted by 10,000+ Farmers</p>
+                        <div class="flex items-center gap-1 text-yellow-500">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span class="text-gray-600 ml-1">4.9/5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative">
+                <div class="relative z-10 rounded-3xl overflow-hidden shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800&h=600&fit=crop" 
+                         alt="Lush Cardamom Plantation" 
+                         class="w-full h-auto object-cover">
+                </div>
+                
+               
+                   
+                    </div>
+                </div>
+
+                
+                    
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center mb-16">
+                <span class="text-secondary font-semibold tracking-wider uppercase text-sm translatable" data-key="featuresSubtitle">Our Features</span>
+                <h2 class="text-4xl lg:text-5xl font-serif font-bold text-primary mt-3 mb-4 translatable" data-key="featuresTitle">
+                    Everything You Need to Farm Better
+                </h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-lg translatable" data-key="featuresDesc">
+                    Comprehensive tools designed for both traditional wisdom and modern technology.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="group bg-cream p-8 rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-red-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-microscope text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3 translatable" data-key="feat1Title">Disease Detection</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed translatable" data-key="feat1Desc">
+                        AI-powered image recognition to identify plant diseases instantly. Upload a photo and get treatment recommendations.
+                    </p>
+                </div>
+
+                <div class="group bg-cream p-8 rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-brain text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3 translatable" data-key="feat2Title">Price Prediction</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed translatable" data-key="feat2Desc">
+                        Machine learning algorithms analyze market trends to forecast future crop prices accurately.
+                    </p>
+                </div>
+
+                <div class="group bg-cream p-8 rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:shadow-xl">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center text-yellow-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-chart-bar text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3 translatable" data-key="feat3Title">Live Market Value</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed translatable" data-key="feat3Desc">
+                        Real-time market prices from major agricultural markets. Never miss the best deal for your produce.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 bg-primary text-white">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-4xl lg:text-5xl font-serif font-bold mb-6 translatable" data-key="ctaTitle">Ready to Transform Your Farming?</h2>
+            <p class="text-xl text-green-100 mb-8 translatable" data-key="ctaDesc">Join thousands of farmers already using CropSense Pro.</p>
+            <button onclick="window.location.href='login.html'" class="px-10 py-4 bg-white text-primary rounded-full font-bold text-lg hover:bg-cream transition-all duration-300 shadow-xl translatable" data-key="ctaBtn">
+                Get Started Free
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white">
+                            <i class="fas fa-leaf text-lg"></i>
+                        </div>
+                        <span class="text-xl font-bold">CropSense Pro</span>
+                    </div>
+                    <p class="text-gray-400 text-sm translatable" data-key="footerDesc">Empowering farmers with technology for better yields.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 translatable" data-key="footerFeatures">Features</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors translatable" data-key="footerDisease">Disease Detection</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors translatable" data-key="footerPrice">Price Prediction</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 translatable" data-key="footerContact">Contact</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li>support@cropsense.pro</li>
+                        <li>+91 1800-123-4567</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
+                <p>© 2026 CropSense Pro. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Translations object
+        const translations = {
+            en: {
+                brand: "CropSense Pro",
+                navHome: "Home",
+                navFeatures: "Features",
+                navCrops: "Crops",
+                navAbout: "About",
+                navContact: "Contact",
+                loginBtn: "Log In",
+                getStarted: "Get Started",
+                currentCrop: "Currently Supporting: Cardamom",
+                heroTitle1: "Cultivate Smarter,",
+                heroTitle2: "Harvest Better",
+                heroDesc: "\"Monitor, Diagnose, Cultivate\" — Your intelligent companion for every phase of farming. From disease detection to market predictions, we've got you covered.",
+                startFarming: "Start Farming Smart",
+                watchDemo: "Watch Demo",
+                trustedBy: "Trusted by 10,000+ Farmers",
+                diseaseAlert: "Disease Alert",
+                noneDetected: "None Detected",
+                marketPrice: "Market Price",
+                featuresSubtitle: "Our Features",
+                featuresTitle: "Everything You Need to Farm Better",
+                featuresDesc: "Comprehensive tools designed for both traditional wisdom and modern technology.",
+                feat1Title: "Disease Detection",
+                feat1Desc: "AI-powered image recognition to identify plant diseases instantly. Upload a photo and get treatment recommendations.",
+                feat2Title: "Price Prediction",
+                feat2Desc: "Machine learning algorithms analyze market trends to forecast future crop prices accurately.",
+                feat3Title: "Live Market Value",
+                feat3Desc: "Real-time market prices from major agricultural markets. Never miss the best deal for your produce.",
+                ctaTitle: "Ready to Transform Your Farming?",
+                ctaDesc: "Join thousands of farmers already using CropSense Pro.",
+                ctaBtn: "Get Started Free",
+                footerDesc: "Empowering farmers with technology for better yields.",
+                footerFeatures: "Features",
+                footerDisease: "Disease Detection",
+                footerPrice: "Price Prediction",
+                footerContact: "Contact",
+                // Add these keys to both en and ml objects in index.html:
+
+            },
+            ml: {
+                brand: "ക്രോപ്സെൻസ് പ്രോ",
+                navHome: "ഹോം",
+                navFeatures: "സവിശേഷതകൾ",
+                navCrops: "വിളകൾ",
+                navAbout: "ഞങ്ങളെക്കുറിച്ച്",
+                 navContact: "ബന്ധപ്പെടുക",
+                loginBtn: "ലോഗിൻ",
+                getStarted: "ആരംഭിക്കുക",
+                currentCrop: "നിലവിൽ പിന്തുണയ്ക്കുന്നു: ഏലം",
+                heroTitle1: "വ്യത്യസ്തമായി കൃഷി ചെയ്യൂ,",
+                heroTitle2: "മികച്ച വിളവെടുക്കൂ",
+                heroDesc: "\"നിരീക്ഷിക്കുക, രോഗനിർണയം ചെയ്യുക, കൃഷി ചെയ്യുക\" — കൃഷിയുടെ ഓരോ ഘട്ടത്തിലും നിങ്ങളുടെ ബുദ്ധിമാനായ സഹായി. രോഗ കണ്ടെത്തൽ മുതൽ വിപണി പ്രവചനം വരെ.",
+                startFarming: "സ്മാർട്ട് കൃഷി ആരംഭിക്കുക",
+                watchDemo: "ഡെമോ കാണുക",
+                trustedBy: "10,000+ കർഷകർ വിശ്വസിക്കുന്നു",
+                diseaseAlert: "രോഗ അലേർട്ട്",
+                noneDetected: "രോഗമില്ല",
+                marketPrice: "വിപണി വില",
+                featuresSubtitle: "ഞങ്ങളുടെ സവിശേഷതകൾ",
+                featuresTitle: "മികച്ച കൃഷിക്ക് ആവശ്യമായ എല്ലാം",
+                featuresDesc: "പരമ്പരാഗത വിജ്ഞാനവും ആധുനിക സാങ്കേതികവിദ്യയും സമന്വയിപ്പിച്ച സമഗ്രമായ ഉപകരണങ്ങൾ.",
+                feat1Title: "രോഗ കണ്ടെത്തൽ",
+                feat1Desc: "ചെടികളുടെ രോഗങ്ങൾ തത്സമയം കണ്ടെത്തുന്ന AI സാങ്കേതികവിദ്യ. ഫോട്ടോ അപ്‌ലോഡ് ചെയ്ത് ചികിത്സാ നിർദ്ദേശങ്ങൾ നേടുക.",
+                feat2Title: "വില പ്രവചനം",
+                feat2Desc: "മെഷീൻ ലേണിംഗ് അൽഗോരിതങ്ങൾ വിപണി ട്രെൻഡുകൾ വിശകലനം ചെയ്ത് ഭാവിയിലെ വിള വിലകൾ കൃത്യമായി പ്രവചിക്കുന്നു.",
+                feat3Title: "തത്സമയ വിപണി വില",
+                feat3Desc: "പ്രധാന കാർഷിക വിപണികളിൽ നിന്നുള്ള തത്സമയ വിലകൾ. നിങ്ങളുടെ വിളകൾക്ക് മികച്ച വില ലഭിക്കാൻ ഒരു അവസരവും നഷ്ടപ്പെടുത്തരുത്.",
+                ctaTitle: "നിങ്ങളുടെ കൃഷി മാറ്റാൻ തയ്യാറാണോ?",
+                ctaDesc: "ക്രോപ്സെൻസ് പ്രോ ഉപയോഗിക്കുന്ന ആയിരക്കണക്കിന് കർഷകരിൽ ചേരുക.",
+                ctaBtn: "സൗജന്യമായി ആരംഭിക്കുക",
+                footerDesc: "മികച്ച വിളവിനായി കർഷകരെ സാങ്കേതികവിദ്യയുമായി ശക്തിപ്പെടുത്തുന്നു.",
+                footerFeatures: "സവിശേഷതകൾ",
+                footerDisease: "രോഗ കണ്ടെത്തൽ",
+                footerPrice: "വില പ്രവചനം",
+                footerContact: "ബന്ധപ്പെടുക",
+                // Add these keys to both en and ml objects in index.html:
+
+            }
+        };
+
+        let currentLang = localStorage.getItem('language') || 'en';
+
+        function toggleLanguage() {
+            const toggle = document.getElementById('langToggle');
+            const slider = document.getElementById('langSlider');
+            const body = document.body;
+            
+            // Add changing class for fade effect
+            document.querySelectorAll('.translatable').forEach(el => {
+                el.classList.add('changing');
+            });
+
+            setTimeout(() => {
+                if (currentLang === 'en') {
+                    currentLang = 'ml';
+                    toggle.classList.add('active');
+                    slider.textContent = 'മലയാളം';
+                    body.setAttribute('lang', 'ml');
+                } else {
+                    currentLang = 'en';
+                    toggle.classList.remove('active');
+                    slider.textContent = 'English';
+                    body.setAttribute('lang', 'en');
+                }
+                
+                localStorage.setItem('language', currentLang);
+                updateContent();
+                
+                // Remove changing class after update
+                setTimeout(() => {
+                    document.querySelectorAll('.translatable').forEach(el => {
+                        el.classList.remove('changing');
+                    });
+                }, 50);
+            }, 200);
+        }
+
+        function updateContent() {
+            const texts = translations[currentLang];
+            document.querySelectorAll('.translatable').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (texts[key]) {
+                    element.textContent = texts[key];
+                }
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('langToggle');
+            const slider = document.getElementById('langSlider');
+            
+            if (currentLang === 'ml') {
+                toggle.classList.add('active');
+                slider.textContent = 'മലയാളം';
+                document.body.setAttribute('lang', 'ml');
+            } else {
+                slider.textContent = 'English';
+            }
+            
+            updateContent();
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+    </script>
+</body>
+</html>

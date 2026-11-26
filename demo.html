@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>See How It Works - Crop Sense Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        
+        .malayalam {
+            font-family: 'Noto Sans Malayalam', sans-serif;
+        }
+        
+        /* Simple, clean styles */
+        .phone-frame {
+            border: 8px solid #333;
+            border-radius: 32px;
+            overflow: hidden;
+            background: white;
+            max-width: 320px;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .app-screen {
+            background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+            min-height: 600px;
+            position: relative;
+        }
+        
+        /* Big, friendly buttons */
+        .btn-big {
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 18px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .btn-green {
+            background: #16a34a;
+            color: white;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+        
+        .btn-green:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline {
+            border: 2px solid #16a34a;
+            color: #16a34a;
+            background: white;
+        }
+        
+        /* Feature cards - simple and visual */
+        .feature-box {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+        
+        .feature-box:hover {
+            border-color: #16a34a;
+            box-shadow: 0 10px 30px rgba(22, 163, 74, 0.1);
+        }
+        
+        .icon-circle {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 16px;
+        }
+        
+        /* Step cards */
+        .step-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid #16a34a;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        /* Language toggle */
+        .lang-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background: #16a34a;
+            color: white;
+            border-color: #16a34a;
+        }
+        
+        /* Simple progress dots */
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #d1d5db;
+            display: inline-block;
+            margin: 0 4px;
+        }
+        
+        .dot.active {
+            background: #16a34a;
+            transform: scale(1.2);
+        }
+        
+        /* Voice assistant button */
+        .voice-btn {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            background: #16a34a;
+            color: white;
+            border-radius: 50%;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(22, 163, 74, 0.4);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Large text for readability */
+        .text-large {
+            font-size: 1.125rem;
+            line-height: 1.75;
+        }
+        
+        /* High contrast for visibility */
+        .high-contrast {
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        
+        /* Simple animation */
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse {
+            animation: pulse-green 2s infinite;
+        }
+        
+        /* Video section */
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        
+        .video-placeholder {
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .play-button-large {
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #16a34a;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .play-button-large:hover {
+            transform: scale(1.1);
+            background: white;
+        }
+        
+        /* Crop selection grid */
+        .crop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+        
+        .crop-item {
+            aspect-ratio: 1;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .crop-item:hover, .crop-item.selected {
+            border-color: #16a34a;
+            background: #f0fdf4;
+            transform: scale(1.05);
+        }
+        
+        .crop-item i {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        .crop-item span {
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        /* Hide scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Simple Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white text-xl">
+                    <i class="fas fa-leaf"></i>
+                </div>
+                <span class="text-xl font-bold text-gray-900">Crop Sense</span>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+            <a href="new.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navHome">Home</a>
+            <a href="about.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navAbout">About</a>
+            <a href="crops.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navCrops">Crops</a>
+            <a href="#features" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navFeatures">Features</a>
+            <a href="contact.html" class="text-gray-700 hover:text-primary font-medium transition-colors translatable" data-key="navContact">Contact</a>
+            
+        </div>
+            <!-- Language Selector -->
+            <div class="flex gap-2">
+                <button class="lang-btn active text-sm" onclick="changeLang('en')" id="btn-en">English</button>
+                <button class="lang-btn text-sm malayalam" onclick="changeLang('ml')" id="btn-ml">മലയാളം</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section - Very Simple -->
+    <section class="bg-gradient-to-b from-green-50 to-white py-12 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+                <i class="fas fa-play-circle mr-2"></i>
+                <span class="watch-demo-text">Watch Demo</span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                <span class="main-title">See How Your Phone<br></span>
+                <span class="text-green-600 sub-title">Helps Your Farm</span>
+            </h1>
+            
+            <p class="text-large text-gray-600 mb-8 max-w-2xl mx-auto hero-desc" id="hero-text">
+                No complicated technology. Just your smartphone telling you when to water, 
+                when to spray, and how much money you'll make.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="scrollToVideo()" class="btn-big btn-green pulse">
+                    <i class="fas fa-play"></i>
+                    <span class="watch-video-btn">Watch 2-Minute Video</span>
+                </button>
+                <button onclick="scrollToSteps()" class="btn-big btn-outline">
+                    <span class="see-how-btn">See How It Works</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Section - 2 Minute Demo -->
+    <section id="video-section" class="py-16 px-4 bg-white">
+        <div class="max-w-4xl mx-auto text-center mb-8">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4 video-title">Watch Full Demo (2 Minutes)</h2>
+            <p class="text-gray-600 video-subtitle">See how farmers use Crop Sense Pro step by step</p>
+        </div>
+        
+        <div class="video-container">
+            <div class="video-placeholder" onclick="playDemoVideo()">
+                <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=900&h=500&fit=crop" alt="Farmer using phone" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                <div class="play-button-large relative z-10">
+                    <i class="fas fa-play ml-2"></i>
+                </div>
+                <div class="absolute bottom-6 left-6 text-white z-10 text-left">
+                    <div class="text-2xl font-bold mb-2 video-preview-title">Complete App Walkthrough</div>
+                    <div class="flex items-center gap-4 text-sm opacity-90">
+                        <span><i class="fas fa-clock mr-2"></i>2:00</span>
+                        <span><i class="fas fa-eye mr-2"></i>12,458 views</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="max-w-2xl mx-auto mt-8 grid grid-cols-3 gap-4 text-center">
+            <div class="p-4 bg-green-50 rounded-xl">
+                <div class="text-2xl font-bold text-green-600 mb-1">Step 1</div>
+                <div class="text-sm text-gray-600 video-step-1">Select Crop</div>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl">
+                <div class="text-2xl font-bold text-blue-600 mb-1">Step 2</div>
+                <div class="text-sm text-gray-600 video-step-2">Get Advice</div>
+            </div>
+            <div class="p-4 bg-yellow-50 rounded-xl">
+                <div class="text-2xl font-bold text-yellow-600 mb-1">Step 3</div>
+                <div class="text-sm text-gray-600 video-step-3">Earn More</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simple 3-Step Visual - UPDATED -->
+    <section id="steps-section" class="py-16 px-4 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-4 steps-title">
+                Three Simple Steps
+            </h2>
+            <p class="text-center text-gray-600 mb-12 steps-subtitle">From selection to profit</p>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Step 1 - SELECT CROP -->
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 text-green-600">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div class="bg-green-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold mx-auto mb-3">1</div>
+                    <h3 class="text-xl font-bold mb-2 step-1-title">Select Your Crop</h3>
+                    <p class="text-gray-600 step-1-desc">Choose what you grow from our list. Rice, Wheat, Coconut, Pepper, or any crop.</p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 text-blue-600">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="bg-blue-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold mx-auto mb-3">2</div>
+                    <h3 class="text-xl font-bold mb-2 step-2-title">Get Personal Advice</h3>
+                    <p class="text-gray-600 step-2-desc">App gives you tips specific to your crop. When to water, what to spray, best price.</p>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="text-center">
+                    <div class="w-20 h-20 bg-yellow-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 text-yellow-600">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="bg-yellow-600 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold mx-auto mb-3">3</div>
+                    <h3 class="text-xl font-bold mb-2 step-3-title">Earn More Money</h3>
+                    <p class="text-gray-600 step-3-desc">Better yield, less waste, sell at right time. More profit in your pocket.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Phone Demo - UPDATED WITH CROP SELECTION -->
+    <section id="demo-section" class="py-16 px-4 bg-white">
+        <div class="max-w-4xl mx-auto text-center mb-8">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4 try-app-title">Try The App Now</h2>
+            <p class="text-gray-600 try-app-subtitle">See how easy it is to select your crop and get advice</p>
+        </div>
+        
+        <div class="flex justify-center gap-4 mb-8 flex-wrap">
+            <button onclick="showScreen('crops')" class="px-6 py-3 bg-white border-2 border-green-600 rounded-full font-semibold hover:bg-green-50 transition flex items-center gap-2">
+                <i class="fas fa-seedling text-green-600"></i> <span class="btn-select-crop">Select Crop</span>
+            </button>
+            <button onclick="showScreen('advice')" class="px-6 py-3 bg-white border-2 border-blue-600 rounded-full font-semibold hover:bg-blue-50 transition flex items-center gap-2">
+                <i class="fas fa-tint text-blue-600"></i> <span class="btn-get-advice">Get Advice</span>
+            </button>
+            <button onclick="showScreen('price')" class="px-6 py-3 bg-white border-2 border-yellow-600 rounded-full font-semibold hover:bg-yellow-50 transition flex items-center gap-2">
+                <i class="fas fa-rupee-sign text-yellow-600"></i> <span class="btn-check-price">Check Price</span>
+            </button>
+        </div>
+
+        <!-- Phone Mockup -->
+        <div class="phone-frame">
+            <div class="app-screen" id="phone-screen">
+                <!-- Default Screen -->
+                <div class="h-full flex flex-col">
+                    <div class="bg-green-600 text-white p-4 text-center">
+                        <i class="fas fa-leaf text-3xl mb-2"></i>
+                        <h3 class="font-bold app-welcome">Welcome Farmer!</h3>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-center">
+                        <p class="text-center text-gray-600 mb-6 select-crop-prompt">First, select what you grow:</p>
+                        
+                        <button onclick="showScreen('crops')" class="w-full py-4 bg-green-600 text-white rounded-xl font-semibold flex items-center justify-center gap-3 text-lg pulse">
+                            <i class="fas fa-seedling"></i>
+                            <span class="btn-choose-crop">Choose Your Crop</span>
+                        </button>
+                        
+                        <div class="mt-6 text-center text-sm text-gray-500">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            <span class="help-text">Tap the green button to start</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-6">
+            <div class="flex justify-center gap-2 mb-4">
+                <span class="dot active" id="dot-0"></span>
+                <span class="dot" id="dot-1"></span>
+                <span class="dot" id="dot-2"></span>
+            </div>
+            <p class="text-sm text-gray-500 tap-instruction">Tap buttons above to see different screens</p>
+        </div>
+    </section>
+
+    <!-- What You Get - Simple Grid -->
+    <section class="py-16 px-4 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-4 what-you-get-title">
+                What Your Phone Will Tell You
+            </h2>
+            <p class="text-center text-gray-600 mb-12 what-you-get-subtitle">After you select your crop</p>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="feature-box text-center">
+                    <div class="icon-circle bg-red-100 text-red-600 mx-auto">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 feature-1-title">Disease Warning</h3>
+                    <p class="text-gray-600 text-sm feature-1-desc">"Your wheat has fungus. Spray this medicine today."</p>
+                    <div class="mt-4 text-green-600 font-semibold text-sm">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span class="saves-crop">Saves your crop</span>
+                    </div>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="feature-box text-center">
+                    <div class="icon-circle bg-blue-100 text-blue-600 mx-auto">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 feature-2-title">Water Alert</h3>
+                    <p class="text-gray-600 text-sm feature-2-desc">"Soil is dry. Irrigate tomorrow morning."</p>
+                    <div class="mt-4 text-green-600 font-semibold text-sm">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span class="saves-water">Saves water & money</span>
+                    </div>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="feature-box text-center">
+                    <div class="icon-circle bg-green-100 text-green-600 mx-auto">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 feature-3-title">Best Day to Sell</h3>
+                    <p class="text-gray-600 text-sm feature-3-desc">"Price going up. Wait 3 days to sell."</p>
+                    <div class="mt-4 text-green-600 font-semibold text-sm">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span class="more-profit">More profit</span>
+                    </div>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="feature-box text-center">
+                    <div class="icon-circle bg-purple-100 text-purple-600 mx-auto">
+                        <i class="fas fa-cloud-sun"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 feature-4-title">Weather Alert</h3>
+                    <p class="text-gray-600 text-sm feature-4-desc">"Heavy rain coming. Harvest today."</p>
+                    <div class="mt-4 text-green-600 font-semibold text-sm">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span class="protects-crop">Protects crop</span>
+                    </div>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="feature-box text-center">
+                    <div class="icon-circle bg-yellow-100 text-yellow-600 mx-auto">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 feature-5-title">Fertilizer Advice</h3>
+                    <p class="text-gray-600 text-sm feature-5-desc">"Add urea this week for better growth."</p>
+                    <div class="mt-4 text-green-600 font-semibold text-sm">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span class="better-yield">Better yield</span>
+                    </div>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="feature-box text-center">
+                    <div class="icon-circle bg-pink-100 text-pink-600 mx-auto">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2 feature-6-title">Farming Tips</h3>
+                    <p class="text-gray-600 text-sm feature-6-desc">"New method to grow more with less water."</p>
+                    <div class="mt-4 text-green-600 font-semibold text-sm">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        <span class="free-knowledge">Free knowledge</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-16 px-4 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-4 farmers-using-title">
+                Farmers Like You Are Using It
+            </h2>
+            <p class="text-center text-gray-600 mb-12 farmers-using-subtitle">Watch real farmers explain in simple words</p>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Video 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-200">
+                    <div class="aspect-video bg-gray-200 relative flex items-center justify-center cursor-pointer group" onclick="playVideo(1)">
+                        <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=400&h=300&fit=crop" alt="Farmer" class="w-full h-full object-cover opacity-80 group-hover:opacity-60 transition">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center text-green-600 text-2xl shadow-lg group-hover:scale-110 transition">
+                                <i class="fas fa-play ml-1"></i>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">2:34</div>
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-bold mb-1">Ramesh, Wheat Farmer</h4>
+                        <p class="text-sm text-gray-600 testimonial-1">"I saved ₹5,000 on water this season"</p>
+                        <div class="flex items-center gap-1 mt-2 text-yellow-500 text-sm">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Video 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg border border-gray-200">
+                    <div class="aspect-video bg-gray-200 relative flex items-center justify-center cursor-pointer group" onclick="playVideo(2)">
+                        <img src="https://images.unsplash.com/photo-1625246333195-78d9

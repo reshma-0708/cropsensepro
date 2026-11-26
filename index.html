@@ -1,0 +1,394 @@
+ ```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropSense Pro | Select Your Crop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1a4d2e',
+                        secondary: '#4f772d',
+                        accent: '#90a955',
+                        cream: '#fefae0',
+                        darkgreen: '#143620',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+            background-color: #afbd9c;
+        }
+        
+        .crop-card {
+            transition: all 0.3s ease;
+            border: 1.5px solid #7daf91;
+        }
+        
+        .crop-card.active {
+            background-color: #102418;
+            color: rgb(38, 150, 47);
+        }
+        
+        .crop-card:not(.active):hover {
+            background-color: rgba(26, 77, 46, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .crop-card.soon {
+            opacity: 0.6;
+            cursor: not-allowed;
+            border-style: dashed;
+        }
+        
+        .lang-link {
+            position: relative;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .lang-link:hover {
+            color: #1a4d2e;
+        }
+        
+        .lang-link.active {
+            font-weight: 600;
+            color: #1a4d2e;
+        }
+        
+        .lang-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #1a4d2e;
+        }
+        
+        .translatable {
+            transition: opacity 0.2s ease;
+        }
+        
+        [lang="ml"] .translatable {
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+            line-height: 1.7;
+        }
+        
+        [lang="ml"] h1, [lang="ml"] h2, [lang="ml"] h3 {
+            font-family: 'Noto Sans Malayalam', 'Playfair Display', serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col" lang="en">
+
+    <!-- Navigation -->
+    <nav class="w-full py-6 px-8 lg:px-16 flex justify-between items-center bg-white/80 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-100">
+        <a href="new.html" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                <i class="fas fa-leaf text-lg"></i>
+            </div>
+            <span class="text-2xl font-serif font-bold text-primary translatable" data-key="brand">CropSense Pro</span>
+        </a>
+        
+        <a href="new.html" class="flex items-center gap-2 text-primary hover:text-secondary transition-colors font-medium">
+            <i class="fas fa-arrow-left"></i>
+            <span class="translatable" data-key="backToHome">Back to Home</span>
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-6 lg:px-16 py-12">
+        <div class="max-w-6xl w-full grid lg:grid-cols-2 gap-16 items-center fade-in">
+            
+            <!-- Left Side - Text Content -->
+            <div class="space-y-8">
+                <h1 class="text-5xl lg:text-6xl font-serif font-bold text-primary leading-tight translatable" data-key="mainTitle">
+                    Cultivation Support for Your Entire Farm
+                </h1>
+                
+                <p class="text-lg text-gray-600 leading-relaxed max-w-xl translatable" data-key="mainDesc">
+                    CropSense Pro is designed to scale with your harvest. While we currently offer deep monitoring for Cardamom, we are expanding our smart platform to include Pepper, Turmeric, and Ginger guidance soon. Choose your crop to unlock specialized insights.
+                </p>
+                
+                <div class="flex items-center gap-4 pt-4">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                        <i class="fas fa-robot text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-semibold text-primary translatable" data-key="aiPowered">AI-Powered Insights</p>
+                        <p class="text-sm text-gray-500 translatable" data-key="tailored">Tailored for each crop</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Crop Selection Card -->
+            <div class="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 lg:p-10">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-primary mb-2 translatable" data-key="identifyTitle">Identify Your Crop</h2>
+                    <p class="text-gray-500 text-sm translatable" data-key="identifySubtitle">Switch between crops for tailored monitoring</p>
+                </div>
+
+                <!-- Crop Grid -->
+                <div class="grid grid-cols-2 gap-4 mb-8">
+                    <!-- Cardamom - Active -->
+                    <button onclick="selectCrop('cardamom')" id="cardamom-btn" class="crop-card active rounded-2xl p-6 text-center transition-all">
+                        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 flex items-center justify-center">
+                            <i class="fas fa-seedling text-2xl"></i>
+                        </div>
+                        <p class="font-semibold text-sm translatable" data-key="cardamom">Cardamom</p>
+                        <p class="text-xs mt-1 opacity-80 translatable" data-key="active">(Active)</p>
+                    </button>
+
+                    <!-- Pepper - Soon -->
+                    <button class="crop-card soon rounded-2xl p-6 text-center text-primary" disabled>
+                        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 flex items-center justify-center">
+                            <i class="fas fa-pepper-hot text-2xl opacity-50"></i>
+                        </div>
+                        <p class="font-semibold text-sm translatable" data-key="pepper">Pepper</p>
+                        <p class="text-xs mt-1 text-gray-400 translatable" data-key="soon">(Soon)</p>
+                    </button>
+
+                    <!-- Turmeric - Soon -->
+                    <button class="crop-card soon rounded-2xl p-6 text-center text-primary" disabled>
+                        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 flex items-center justify-center">
+                            <i class="fas fa-mortar-pestle text-2xl opacity-50"></i>
+                        </div>
+                        <p class="font-semibold text-sm translatable" data-key="turmeric">Turmeric</p>
+                        <p class="text-xs mt-1 text-gray-400 translatable" data-key="soon">(Soon)</p>
+                    </button>
+
+                    <!-- Ginger - Soon -->
+                    <button class="crop-card soon rounded-2xl p-6 text-center text-primary" disabled>
+                        <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-gray-100 flex items-center justify-center">
+                            <i class="fas fa-leaf text-2xl opacity-50"></i>
+                        </div>
+                        <p class="font-semibold text-sm translatable" data-key="ginger">Ginger</p>
+                        <p class="text-xs mt-1 text-gray-400 translatable" data-key="soon">(Soon)</p>
+                    </button>
+                </div>
+
+                <!-- Divider -->
+                <div class="border-t border-gray-200 my-6"></div>
+
+                <!-- Language Selector -->
+                <div class="flex justify-between items-center">
+                    <div class="text-sm text-gray-600">
+                        <span class="translatable" data-key="language">Language</span>
+                        <span class="text-gray-400 mx-1">/</span>
+                        <span class="translatable" data-key="bhasha">ഭാഷ</span>
+                    </div>
+                    <div class="flex gap-4 text-sm">
+                        <span class="lang-link active translatable" data-key="english" onclick="setLanguage('en')">English</span>
+                        <span class="lang-link translatable" data-key="malayalam" onclick="setLanguage('ml')">മലയാളം</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Selected Crop Info Panel (Hidden by default) -->
+    <div id="cropInfo" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-6">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-8 transform transition-all scale-95 opacity-0" id="cropInfoContent">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 class="text-3xl font-serif font-bold text-primary mb-2 translatable" data-key="cardamomSelected">Cardamom Selected</h3>
+                    <p class="text-gray-600 translatable" data-key="accessFeatures">Access specialized monitoring features</p>
+                </div>
+                <button onclick="closeCropInfo()" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition-colors">
+                    <i class="fas fa-times text-gray-600"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-4 mb-8">
+                <div class="bg-cream rounded-2xl p-6 text-center">
+                    <i class="fas fa-shield-virus text-3xl text-primary mb-3"></i>
+                    <p class="font-semibold text-sm text-primary translatable" data-key="diseaseDet">Disease Detection</p>
+                </div>
+                <div class="bg-cream rounded-2xl p-6 text-center">
+                    <i class="fas fa-chart-line text-3xl text-primary mb-3"></i>
+                    <p class="font-semibold text-sm text-primary translatable" data-key="pricePred">Price Prediction</p>
+                </div>
+                <div class="bg-cream rounded-2xl p-6 text-center">
+                    <i class="fas fa-cloud-sun text-3xl text-primary mb-3"></i>
+                    <p class="font-semibold text-sm text-primary translatable" data-key="weather">Weather Alerts</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="goToDashboard()" class="flex-1 bg-primary text-white py-4 rounded-xl font-semibold hover:bg-secondary transition-colors translatable" data-key="goToDashboard">
+                    Go to Dashboard
+                </button>
+                <button onclick="closeCropInfo()" class="px-8 py-4 border-2 border-primary text-primary rounded-xl font-semibold hover:bg-primary/5 transition-colors translatable" data-key="cancel">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                brand: "CropSense Pro",
+                backToHome: "Back to Home",
+                mainTitle: "Cultivation Support for Your Entire Farm",
+                mainDesc: "CropSense Pro is designed to scale with your harvest. While we currently offer deep monitoring for Cardamom, we are expanding our smart platform to include Pepper, Turmeric, and Ginger guidance soon. Choose your crop to unlock specialized insights.",
+                aiPowered: "AI-Powered Insights",
+                tailored: "Tailored for each crop",
+                identifyTitle: "Identify Your Crop",
+                identifySubtitle: "Switch between crops for tailored monitoring",
+                cardamom: "Cardamom",
+                active: "(Active)",
+                pepper: "Pepper",
+                turmeric: "Turmeric",
+                ginger: "Ginger",
+                soon: "(Soon)",
+                language: "Language",
+                bhasha: "ഭാഷ",
+                english: "English",
+                malayalam: "മലയാളം",
+                cardamomSelected: "Cardamom Selected",
+                accessFeatures: "Access specialized monitoring features",
+                diseaseDet: "Disease Detection",
+                pricePred: "Price Prediction",
+                weather: "Weather Alerts",
+                goToDashboard: "Go to Dashboard",
+                cancel: "Cancel"
+            },
+            ml: {
+                brand: "ക്രോപ്സെൻസ് പ്രോ",
+                backToHome: "ഹോമിലേക്ക് തിരികെ",
+                mainTitle: "നിങ്ങളുടെ മുഴുവൻ ഫാമിനുമായുള്ള കൃഷി പിന്തുണ",
+                mainDesc: "നിങ്ങളുടെ വിളവെടുപ്പിനൊപ്പം വളരാൻ വേണ്ടി ക്രോപ്സെൻസ് പ്രോ രൂപകൽപ്പന ചെയ്തിരിക്കുന്നു. ഏലത്തിനായി ആഴത്തിലുള്ള നിരീക്ഷണം നിലവിൽ ഞങ്ങൾ നൽകുമ്പോൾ, ഉടൻ തന്നെ കുരുമുളക്, മഞ്ഞൾ, ഇഞ്ചി എന്നിവയ്ക്കുള്ള മാർഗ്ഗനിർദ്ദേശങ്ങൾ ഉൾപ്പെടുത്തി ഞങ്ങളുടെ സ്മാർട്ട് പ്ലാറ്റ്ഫോം വിപുലീകരിക്കുന്നുണ്ട്. പ്രത്യേക ഇൻസൈറ്റുകൾ അൺലോക്ക് ചെയ്യാൻ നിങ്ങളുടെ വിള തിരഞ്ഞെടുക്കുക.",
+                aiPowered: "AI- powered ഇൻസൈറ്റുകൾ",
+                tailored: "ഓരോ വിളയ്ക്കും വിഭജിച്ചത്",
+                identifyTitle: "നിങ്ങളുടെ വിള തിരിച്ചറിയുക",
+                identifySubtitle: "അനുയോജ്യമായ നിരീക്ഷണത്തിനായി വിളകൾ മാറ്റുക",
+                cardamom: "ഏലം",
+                active: "(സജീവം)",
+                pepper: "കുരുമുളക്",
+                turmeric: "മഞ്ഞൾ",
+                ginger: "ഇഞ്ചി",
+                soon: "(വരുന്നു)",
+                language: "Language",
+                bhasha: "ഭാഷ",
+                english: "English",
+                malayalam: "മലയാളം",
+                cardamomSelected: "ഏലം തിരഞ്ഞെടുത്തു",
+                accessFeatures: "പ്രത്യേക നിരീക്ഷണ സവിശേഷതകൾ ആക്സസ് ചെയ്യുക",
+                diseaseDet: "രോഗ കണ്ടെത്തൽ",
+                pricePred: "വില പ്രവചനം",
+                weather: "കാലാവസ്ഥ അലേർട്ടുകൾ",
+                goToDashboard: "ഡാഷ്ബോർഡിലേക്ക് പോകുക",
+                cancel: "റദ്ദാക്കുക"
+            }
+        };
+
+        let currentLang = localStorage.getItem('language') || 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('language', currentLang);
+            
+            // Update active states
+            document.querySelectorAll('.lang-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Update document lang
+            document.body.setAttribute('lang', currentLang);
+            
+            // Update all translatable content
+            updateContent();
+        }
+
+        function updateContent() {
+            const texts = translations[currentLang];
+            document.querySelectorAll('.translatable').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (texts[key]) {
+                    element.textContent = texts[key];
+                }
+            });
+            
+            // Update language toggle visual state
+            const langLinks = document.querySelectorAll('.lang-link');
+            if (currentLang === 'ml') {
+                langLinks[0].classList.remove('active');
+                langLinks[1].classList.add('active');
+            } else {
+                langLinks[1].classList.remove('active');
+                langLinks[0].classList.add('active');
+            }
+        }
+
+        function selectCrop(crop) {
+            if (crop === 'cardamom') {
+                const modal = document.getElementById('cropInfo');
+                const content = document.getElementById('cropInfoContent');
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    content.classList.remove('scale-95', 'opacity-0');
+                    content.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            }
+        }
+
+        function closeCropInfo() {
+            const modal = document.getElementById('cropInfo');
+            const content = document.getElementById('cropInfoContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function goToDashboard() {
+            // Redirect to dashboard or login if not authenticated
+            window.location.href = 'login.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check for saved language
+            if (currentLang === 'ml') {
+                document.body.setAttribute('lang', 'ml');
+            }
+            updateContent();
+        });
+
+        // Close modal on outside click
+        document.getElementById('cropInfo').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCropInfo();
+            }
+        });
+    </script>
+</body>
+</html>
+```

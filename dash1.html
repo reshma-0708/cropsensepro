@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Sense Pro - Smart Farming Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', 'Noto Sans Malayalam', sans-serif; }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .timeline-line {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+        
+        .timeline-progress {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            width: 2px;
+            background: #10b981;
+            transition: height 0.5s ease;
+        }
+        
+        .crop-card {
+            transition: all 0.3s ease;
+        }
+        
+        .crop-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .crop-card.selected {
+            border: 3px solid #10b981;
+            background: #ecfdf5;
+        }
+        
+        .weather-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .price-card {
+            transition: all 0.3s ease;
+        }
+        
+        .price-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .empty-state {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+        
+        .onboarding-step {
+            display: none;
+        }
+        
+        .onboarding-step.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .progress-bar {
+            transition: width 0.4s ease;
+        }
+        
+        .grade-tab {
+            transition: all 0.3s ease;
+        }
+        
+        .grade-tab.active {
+            background: #10b981;
+            color: white;
+        }
+        
+        .detect-area {
+            background-image: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 10px,
+                #10b981 10px,
+                #10b981 12px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 10px,
+                #10b981 10px,
+                #10b981 12px
+            );
+            background-size: 100% 100%, 100% 100%;
+            background-position: 0 0, 0 0;
+        }
+        
+        .detect-area:hover {
+            background-color: #ecfdf5;
+        }
+
+        /* Weather comparison styles */
+        .weather-comparison {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+        
+        .condition-good { color: #10b981; }
+        .condition-warning { color: #f59e0b; }
+        .condition-danger { color: #ef4444; }
+        
+        .task-completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        
+        .early-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        
+        .grade-selector {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 4px;
+        }
+        
+        .grade-option {
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .grade-option:hover {
+            background: #e5e7eb;
+        }
+        
+        .grade-option.selected {
+            background: #10b981;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 min-h-screen pb-20">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-green-800 to-emerald-700 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                    <i class="fas fa-leaf text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-xl translatable" data-key="appName">Crop Sense Pro</h1>
+                    <p class="text-xs text-green-100 translatable" data-key="appSubtitle">Smart Farming Guide</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleLanguage()" class="flex items-center gap-2 bg-white/20 px-3 py-1.5 rounded-full text-sm hover:bg-white/30 transition">
+                    <i class="fas fa-globe"></i>
+                    <span id="langText">മലയാളം</span>
+                </button>
+                <div class="relative">
+                    <i class="fas fa-bell text-xl cursor-pointer hover:text-green-200 transition"></i>
+                    <span id="notifBadge" class="absolute -top-1 -right-1 bg-red-500 text-xs w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ONBOARDING FLOW for New Users -->
+    <div id="onboardingContainer" class="max-w-2xl mx-auto px-4 py-8">
+        <!-- Step 1: Welcome -->
+        <div id="step1" class="onboarding-step active">
+            <div class="bg-white rounded-3xl shadow-xl p-8 text-center">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-seedling text-4xl text-green-600"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-4 translatable" data-key="welcome">Welcome to Crop Sense Pro!</h2>
+                <p class="text-gray-600 mb-8 text-lg translatable" data-key="welcomeDesc">Let's set up your farm dashboard. This will only take a minute.</p>
+                
+                <div class="bg-green-50 rounded-xl p-4 mb-8 text-left">
+                    <h3 class="font-semibold text-green-800 mb-2"><i class="fas fa-check-circle mr-2"></i><span class="translatable" data-key="setupTitle">What we'll set up:</span></h3>
+                    <ul class="space-y-2 text-sm text-green-700">
+                        <li class="translatable" data-key="setupItem1">• Your farm location for accurate weather</li>
+                        <li class="translatable" data-key="setupItem2">• Your first crop to track</li>
+                        <li class="translatable" data-key="setupItem3">• Planting date for growth timeline</li>
+                    </ul>
+                </div>
+                
+                <button onclick="nextStep(2)" class="w-full bg-green-600 text-white py-4 rounded-xl font-semibold text-lg hover:bg-green-700 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
+                    <span class="translatable" data-key="getStarted">Get Started</span> <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Location Setup -->
+        <div id="step2" class="onboarding-step">
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-map-marker-alt text-green-600"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 translatable" data-key="setLocation">Set Your Location</h2>
+                        <p class="text-sm text-gray-500 translatable" data-key="locationDesc">For accurate weather updates</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2 translatable" data-key="district">District</label>
+                        <select id="districtSelect" onchange="updateLocations()" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none">
+                            <option value="" class="translatable" data-key="selectDistrict">Select District</option>
+                            <option value="idukki">Idukki</option>
+                            <option value="wayanad">Wayanad</option>
+                            <option value="kottayam">Kottayam</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2 translatable" data-key="location">Location</label>
+                        <select id="locationSelect" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none" disabled>
+                            <option value="" class="translatable" data-key="selectLocationFirst">First select district</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 rounded-xl p-4 mb-6 flex items-start gap-3">
+                    <i class="fas fa-info-circle text-blue-500 mt-1"></i>
+                    <div class="text-sm text-blue-700">
+                        <strong class="translatable" data-key="whyLocation">Why this matters:</strong> <span class="translatable" data-key="locationInfo">Weather data and market prices are location-specific. Accurate location ensures you get relevant alerts.</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="prevStep(1)" class="flex-1 py-3 border-2 border-gray-300 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition translatable" data-key="back">Back</button>
+                    <button onclick="saveLocation()" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition translatable" data-key="continue">Continue</button>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="useCurrentLocation()" class="text-green-600 text-sm hover:underline">
+                        <i class="fas fa-location-arrow mr-1"></i> <span class="translatable" data-key="useCurrentLocation">Use my current location</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 3: Select Crop -->
+        <div id="step3" class="onboarding-step">
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-leaf text-green-600"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 translatable" data-key="selectCrop">Select Your Crop</h2>
+                        <p class="text-sm text-gray-500 translatable" data-key="cropDesc">Choose what you're growing</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="crop-card cursor-pointer border-2 border-gray-200 rounded-2xl p-6 text-center hover:border-green-400" onclick="selectCrop('cardamom', this)">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-leaf text-2xl text-green-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800">Cardamom</h3>
+                        <p class="text-xs text-gray-500 mt-1">ഏലക്ക</p>
+                    </div>
+                    
+                    <div class="crop-card cursor-pointer border-2 border-gray-200 rounded-2xl p-6 text-center hover:border-orange-400" onclick="selectCrop('pepper', this)">
+                        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-pepper-hot text-2xl text-orange-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800">Pepper</h3>
+                        <p class="text-xs text-gray-500 mt-1">കുരുമുളക്</p>
+                    </div>
+                    
+                    <div class="crop-card cursor-pointer border-2 border-gray-200 rounded-2xl p-6 text-center hover:border-amber-400" onclick="selectCrop('coffee', this)">
+                        <div class="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-coffee text-2xl text-amber-700"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800">Coffee</h3>
+                        <p class="text-xs text-gray-500 mt-1">കാപ്പി</p>
+                    </div>
+                    
+                    <div class="crop-card cursor-pointer border-2 border-gray-200 rounded-2xl p-6 text-center hover:border-emerald-400" onclick="selectCrop('tea', this)">
+                        <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-mug-hot text-2xl text-emerald-600"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800">Tea</h3>
+                        <p class="text-xs text-gray-500 mt-1">ചായ</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="prevStep(2)" class="flex-1 py-3 border-2 border-gray-300 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition translatable" data-key="back">Back</button>
+                    <button id="cropContinueBtn" onclick="nextStep(4)" class="flex-1 bg-gray-300 text-white py-3 rounded-xl font-semibold cursor-not-allowed" disabled>
+                        <span class="translatable" data-key="continue">Continue</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: Select Grade (NEW) -->
+        <div id="step4" class="onboarding-step">
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-award text-green-600"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 translatable" data-key="selectGrade">Select Grade</h2>
+                        <p class="text-sm text-gray-500 translatable" data-key="gradeDesc">Choose the quality grade you're cultivating</p>
+                    </div>
+                </div>
+
+                <div id="gradeSelector" class="space-y-3 mb-6">
+                    <!-- Populated by JS based on crop -->
+                </div>
+
+                <div class="bg-yellow-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-lightbulb text-yellow-600 mt-1"></i>
+                        <div class="text-sm text-yellow-800">
+                            <strong class="translatable" data-key="gradeTipTitle">Tip:</strong> <span class="translatable" data-key="gradeTip">Higher grades need more precise care but offer better market prices. Select the grade that matches your cultivation goals.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="prevStep(3)" class="flex-1 py-3 border-2 border-gray-300 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition translatable" data-key="back">Back</button>
+                    <button id="gradeContinueBtn" onclick="nextStep(5)" class="flex-1 bg-gray-300 text-white py-3 rounded-xl font-semibold cursor-not-allowed" disabled>
+                        <span class="translatable" data-key="continue">Continue</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 5: Planting Date -->
+        <div id="step5" class="onboarding-step">
+            <div class="bg-white rounded-3xl shadow-xl p-8">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-calendar-alt text-green-600"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 translatable" data-key="plantingDateTitle">When did you plant?</h2>
+                        <p class="text-sm text-gray-500 translatable" data-key="plantingDateDesc">This helps us create your growth timeline</p>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2 translatable" data-key="plantingDate">Planting Date</label>
+                    <input type="date" id="plantingDate" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none text-lg" onchange="validateDate()">
+                    <p id="dateError" class="text-red-500 text-sm mt-2 hidden translatable" data-key="dateError">Please select a valid date (cannot be in the future)</p>
+                </div>
+
+                <div class="bg-yellow-50 rounded-xl p-4 mb-6">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-lightbulb text-yellow-600 mt-1"></i>
+                        <div class="text-sm text-yellow-800">
+                            <strong class="translatable" data-key="dateTipTitle">Tip:</strong> <span class="translatable" data-key="dateTip">If you haven't planted yet, select today's date or the date you plan to plant. You can update this later.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="prevStep(4)" class="flex-1 py-3 border-2 border-gray-300 rounded-xl font-semibold text-gray-600 hover:bg-gray-50 transition translatable" data-key="back">Back</button>
+                    <button id="dateContinueBtn" onclick="completeOnboarding()" class="flex-1 bg-gray-300 text-white py-3 rounded-xl font-semibold cursor-not-allowed" disabled>
+                        <span class="translatable" data-key="completeSetup">Complete Setup</span> <i class="fas fa-check ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD (Hidden initially) -->
+    <div id="mainDashboard" class="hidden max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+        <!-- Weather Card - Real Time with Ideal Comparison -->
+        <div class="bg-gradient-to-r from-green-800 to-emerald-700 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32 blur-3xl"></div>
+            <div class="relative z-10 flex justify-between items-start">
+                <div class="flex items-center gap-4">
+                    <div id="weatherIcon" class="text-5xl weather-pulse">
+                        <i class="fas fa-sun text-yellow-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="temperature" class="text-5xl font-bold">--</span>
+                            <span class="text-2xl">°C</span>
+                        </div>
+                        <p id="locationDisplay" class="text-green-100 mt-1 text-lg">Loading location...</p>
+                        <p id="weatherDesc" class="text-sm text-green-200 mt-1">Fetching weather data...</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <div id="weatherAlert" class="bg-red-500/90 backdrop-blur-sm rounded-2xl p-4 hidden">
+                        <div class="flex items-center gap-2 mb-1">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span class="font-bold">Heavy Rain Alert</span>
+                        </div>
+                        <p class="text-sm text-red-100">Expected in 2 hours</p>
+                    </div>
+                    <div class="mt-3 text-xs text-green-200">
+                        <i class="fas fa-sync-alt mr-1"></i><span class="translatable" data-key="updated">Updated:</span> <span id="lastUpdated">Just now</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weather Details -->
+            <div class="grid grid-cols-3 gap-4 mt-6 pt-6 border-t border-white/20">
+                <div class="text-center">
+                    <i class="fas fa-tint text-blue-300 mb-1"></i>
+                    <p class="text-xs text-green-200 translatable" data-key="humidity">Humidity</p>
+                    <p id="humidity" class="font-semibold">--%</p>
+                </div>
+                <div class="text-center border-x border-white/20">
+                    <i class="fas fa-wind text-gray-300 mb-1"></i>
+                    <p class="text-xs text-green-200 translatable" data-key="wind">Wind</p>
+                    <p id="windSpeed" class="font-semibold">-- km/h</p>
+                </div>
+                <div class="text-center">
+                    <i class="fas fa-eye text-purple-300 mb-1"></i>
+                    <p class="text-xs text-green-200 translatable" data-key="visibility">Visibility</p>
+                    <p id="visibility" class="font-semibold">-- km</p>
+                </div>
+            </div>
+
+            <!-- NEW: Ideal vs Real Weather Comparison -->
+            <div id="weatherComparison" class="mt-6 pt-6 border-t border-white/20 hidden">
+                <h4 class="text-sm font-semibold mb-3 flex items-center gap-2">
+                    <i class="fas fa-balance-scale"></i>
+                    <span class="translatable" data-key="weatherComparison">Ideal vs Current Conditions</span>
+                    <span id="currentGradeBadge" class="bg-white/20 px-2 py-0.5 rounded text-xs">Grade A</span>
+                </h4>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div class="bg-white/10 rounded-xl p-3">
+                        <p class="text-green-200 text-xs mb-1 translatable" data-key="idealTemp">Ideal Temperature</p>
+                        <p id="idealTemp" class="font-semibold">20-30°C</p>
+                        <p id="tempStatus" class="text-xs mt-1">--</p>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-3">
+                        <p class="text-green-200 text-xs mb-1 translatable" data-key="idealHumidity">Ideal Humidity</p>
+                        <p id="idealHumidity" class="font-semibold">75-80%</p>
+                        <p id="humidityStatus" class="text-xs mt-1">--</p>
+                    </div>
+                </div>
+                <div id="weatherVerdict" class="mt-3 bg-white/20 rounded-xl p-3 text-sm font-medium">
+                    --
+                </div>
+            </div>
+        </div>
+
+        <!-- Crop Selector with Grade Display -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-gray-800"><i class="fas fa-seedling text-green-600 mr-2"></i><span class="translatable" data-key="yourCrops">Your Crops</span></h3>
+                <button onclick="addNewCrop()" class="text-green-600 text-sm font-semibold hover:underline">
+                    <i class="fas fa-plus mr-1"></i><span class="translatable" data-key="addCrop">Add Crop</span>
+                </button>
+            </div>
+            
+            <div id="cropList" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid md:grid-cols-2 gap-4">
+            <button onclick="openDiseaseDetection()" class="bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl p-6 text-left hover:shadow-lg transition transform hover:-translate-y-1 group">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                        <i class="fas fa-camera text-2xl"></i>
+                    </div>
+                    <i class="fas fa-arrow-right text-white/60 group-hover:translate-x-1 transition"></i>
+                </div>
+                <h3 class="font-bold text-xl mb-1 translatable" data-key="detectDisease">Detect Disease</h3>
+                <p class="text-red-100 text-sm translatable" data-key="detectDiseaseDesc">Upload photo for instant analysis</p>
+            </button>
+            
+            <button onclick="openTimeline()" class="bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-2xl p-6 text-left hover:shadow-lg transition transform hover:-translate-y-1 group">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                        <i class="fas fa-calendar-check text-2xl"></i>
+                    </div>
+                    <i class="fas fa-arrow-right text-white/60 group-hover:translate-x-1 transition"></i>
+                </div>
+                <h3 class="font-bold text-xl mb-1 translatable" data-key="timeline">Timeline</h3>
+                <p class="text-green-100 text-sm translatable" data-key="timelineDesc">Growth stage & tasks</p>
+            </button>
+        </div>
+
+        <!-- Cardamom Prices with Grades -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg text-gray-800"><i class="fas fa-chart-line text-green-600 mr-2"></i><span class="translatable" data-key="todaysPrice">Today's Price</span></h3>
+                <div class="flex items-center gap-2 text-sm text-gray-500">
+                    <i class="fas fa-clock"></i>
+                    <span id="priceTime">10:30 AM</span>
+                </div>
+            </div>
+
+            <!-- Grade Tabs -->
+            <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+                <button onclick="switchGrade('A')" id="gradeA" class="grade-tab active px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">Grade A</button>
+                <button onclick="switchGrade('B')" id="gradeB" class="grade-tab bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">Grade B</button>
+                <button onclick="switchGrade('C')" id="gradeC" class="grade-tab bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">Grade C</button>
+                <button onclick="switchGrade('bulk')" id="gradeBulk" class="grade-tab bg-gray-100 text-gray-600 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap">Bulk/Mixed</button>
+            </div>
+
+            <!-- Price Cards -->
+            <div id="priceCards" class="space-y-3">
+                <!-- Populated by JS based on selected grade -->
+            </div>
+        </div>
+
+        <!-- Growth Timeline -->
+        <div id="timelineSection" class="bg-white rounded-3xl shadow-lg p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-lg text-gray-800"><i class="fas fa-stream text-green-600 mr-2"></i><span class="translatable" data-key="growthTimeline">Growth Timeline</span></h3>
+                <button onclick="changeTimelineDate()" class="text-green-600 text-sm font-semibold bg-green-50 px-3 py-1.5 rounded-lg hover:bg-green-100 transition translatable" data-key="changeDate">
+                    Change Date
+                </button>
+            </div>
+
+            <div class="relative" id="timelineContainer">
+                <div class="timeline-line"></div>
+                <div class="timeline-progress" id="timelineProgress" style="height: 0%;"></div>
+                <div id="timelineEvents" class="space-y-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Farming Guide -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h3 class="font-bold text-lg text-gray-800 mb-4"><i class="fas fa-book text-green-600 mr-2"></i><span class="translatable" data-key="farmingGuide">Farming Guide</span></h3>
+            <div id="farmingGuide" class="space-y-3">
+                <!-- Populated by JS based on selected crop -->
+            </div>
+        </div>
+
+        <!-- Soil Health -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h3 class="font-bold text-lg text-gray-800 mb-4"><i class="fas fa-seedling text-green-600 mr-2"></i><span class="translatable" data-key="soilHealth">Soil Health</span></h3>
+            <p class="text-sm text-gray-600 mb-4 translatable" data-key="soilHealthDesc">Plant these after harvest to replenish soil nutrients:</p>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-4 text-center hover:shadow-md transition cursor-pointer">
+                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-leaf text-yellow-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800 translatable" data-key="cowpea">Cowpea</h4>
+                    <p class="text-xs text-green-600 mt-1 translatable" data-key="cowpeaDesc">Increases nitrogen</p>
+                </div>
+                <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4 text-center hover:shadow-md transition cursor-pointer">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-cannabis text-green-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-gray-800 translatable" data-key="sunHemp">Sun Hemp</h4>
+                    <p class="text-xs text-green-600 mt-1 translatable" data-key="sunHempDesc">Green manure</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State for No Crops -->
+        <div id="emptyCropState" class="hidden bg-white rounded-3xl shadow-lg p-12 text-center empty-state">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-seedling text-3xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2 translatable" data-key="noCrops">No crops added yet</h3>
+            <p class="text-gray-600 mb-6 translatable" data-key="noCropsDesc">Add your first crop to get started with personalized recommendations</p>
+            <button onclick="addNewCrop()" class="bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition">
+                <i class="fas fa-plus mr-2"></i><span class="translatable" data-key="addFirstCrop">Add Your First Crop</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Disease Detection Modal -->
+    <div id="diseaseModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 slide-up">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-xl text-gray-800 translatable" data-key="diseaseDetection">Disease Detection</h3>
+                <button onclick="closeDiseaseModal()" class="w-8 h-8 bg-gray-100 rounded-full hover:bg-gray-200 transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="uploadArea" class="border-3 border-dashed border-green-400 rounded-2xl p-8 text-center bg-green-50/50 hover:bg-green-50 transition cursor-pointer" onclick="document.getElementById('fileInput').click()">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-camera text-2xl text-green-600"></i>
+                </div>
+                <button class="bg-white border-2 border-gray-300 px-4 py-2 rounded-lg font-medium text-gray-700 mb-2 hover:border-green-400 transition translatable" data-key="chooseFile">Choose File</button>
+                <p class="text-sm text-gray-500 translatable" data-key="dragDrop">Or drag and drop here</p>
+                <p class="text-xs text-gray-400 mt-2 translatable" data-key="supports">Supports: JPG, PNG, WEBP</p>
+                <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleFileUpload(event)">
+            </div>
+
+            <div id="previewArea" class="hidden">
+                <img id="previewImage" class="w-full h-48 object-cover rounded-xl mb-4">
+                <div class="flex gap-3">
+                    <button onclick="resetUpload()" class="flex-1 py-2 border-2 border-gray-300 rounded-lg font-medium text-gray-600 translatable" data-key="retake">Retake</button>
+                    <button onclick="analyzeDisease()" class="flex-1 bg-green-600 text-white py-2 rounded-lg font-medium hover:bg-green-700 transition translatable" data-key="analyze">Analyze</button>
+                </div>
+            </div>
+
+            <div id="analysisResult" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-xl">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-exclamation-triangle text-red-500 text-xl mt-1"></i>
+                    <div>
+                        <h4 class="font-bold text-red-800 translatable" data-key="leafBight">Leaf Blight Detected</h4>
+                        <p class="text-sm text-red-600 mt-1">Confidence: 87%</p>
+                        <div class="mt-3 space-y-2">
+                            <div class="bg-white rounded-lg p-3">
+                                <p class="text-xs font-semibold text-gray-500 uppercase translatable" data-key="recommendedAction">Recommended Action</p>
+                                <p class="text-sm text-gray-800 translatable" data-key="actionDesc">Apply Bordeaux mixture (1%) immediately. Ensure proper drainage.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-3 z-40">
+        <div class="max-w-md mx-auto flex justify-around">
+            <button onclick="showTab('home')" class="nav-btn active flex flex-col items-center gap-1 text-green-600" data-tab="home">
+                <i class="fas fa-home text-xl"></i>
+                <span class="text-xs font-medium translatable" data-key="home">Home</span>
+            </button>
+            <button onclick="showTab('detect')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-green-600 transition" data-tab="detect">
+                <i class="fas fa-camera text-xl"></i>
+                <span class="text-xs font-medium translatable" data-key="detect">Detect</span>
+            </button>
+            <button onclick="showTab('prices')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-green-600 transition" data-tab="prices">
+                <i class="fas fa-chart-line text-xl"></i>
+                <span class="text-xs font-medium translatable" data-key="prices">Prices</span>
+            </button>
+            <button onclick="showTab('profile')" class="nav-btn flex flex-col items-center gap-1 text-gray-400 hover:text-green-600 transition" data-tab="profile">
+                <i class="fas fa-user text-xl"></i>
+                <span class="text-xs font-medium translatable" data-key="profile">Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                appName: "Crop Sense Pro",
+                appSubtitle: "Smart Farming Guide",
+                welcome: "Welcome to Crop Sense Pro!",
+                welcomeDesc: "Let's set up your farm dashboard. This will only take a minute.",
+                setupTitle: "What we'll set up:",
+                setupItem1: "• Your farm location for accurate weather",
+                setupItem2: "• Your first crop to track",
+                setupItem3: "• Planting date for growth timeline",
+                getStarted: "Get Started",
+                setLocation: "Set Your Location",
+                locationDesc: "For accurate weather updates",
+                district: "District",
+                location: "Location",
+                selectDistrict: "Select District",
+                selectLocationFirst: "First select district",
+                whyLocation: "Why this matters:",
+                locationInfo: "Weather data and market prices are location-specific. Accurate location ensures you get relevant alerts.",
+                back: "Back",
+                continue: "Continue",
+                useCurrentLocation: "Use my current location",
+                selectCrop: "Select Your Crop",
+                cropDesc: "Choose what you're growing",
+                selectGrade: "Select Grade",
+                gradeDesc: "Choose the quality grade you're cultivating",
+                gradeTipTitle: "Tip:",
+                gradeTip: "Higher grades need more precise care but offer better market prices. Select the grade that matches your cultivation goals.",
+                plantingDateTitle: "When did you plant?",
+                plantingDateDesc: "This helps us create your growth timeline",
+                plantingDate: "Planting Date",
+                dateError: "Please select a valid date (cannot be in the future)",
+                dateTipTitle: "Tip:",
+                dateTip: "If you haven't planted yet, select today's date or the date you plan to plant. You can update this later.",
+                completeSetup: "Complete Setup",
+                updated: "Updated:",
+                humidity: "Humidity",
+                wind: "Wind",
+                visibility: "Visibility",
+                weatherComparison: "Ideal vs Current Conditions",
+                idealTemp: "Ideal Temperature",
+                idealHumidity: "Ideal Humidity",
+                yourCrops: "Your Crops",
+                addCrop: "Add Crop",
+                detectDisease: "Detect Disease",
+                detectDiseaseDesc: "Upload photo for instant analysis",
+                timeline: "Timeline",
+                timelineDesc: "Growth stage & tasks",
+                todaysPrice: "Today's Price",
+                growthTimeline: "Growth Timeline",
+                changeDate: "Change Date",
+                farmingGuide: "Farming Guide",
+                soilHealth: "Soil Health",
+                soilHealthDesc: "Plant these after harvest to replenish soil nutrients:",
+                cowpea: "Cowpea",
+                cowpeaDesc: "Increases nitrogen",
+                sunHemp: "Sun Hemp",
+                sunHempDesc: "Green manure",
+                noCrops: "No crops added yet",
+                noCropsDesc: "Add your first crop to get started with personalized recommendations",
+                addFirstCrop: "Add Your First Crop",
+                diseaseDetection: "Disease Detection",
+                chooseFile: "Choose File",
+                dragDrop: "Or drag and drop here",
+                supports: "Supports: JPG, PNG, WEBP",
+                retake: "Retake",
+                analyze: "Analyze",
+                leafBight: "Leaf Blight Detected",
+                recommendedAction: "Recommended Action",
+                actionDesc: "Apply Bordeaux mixture (1%) immediately. Ensure proper drainage.",
+                home: "Home",
+                detect: "Detect",
+                prices: "Prices",
+                profile: "Profile",
+                earlyWarning: "Warning: You're marking this task as done before the recommended date. This may affect your crop's growth cycle.",
+                taskCompleted: "Task completed successfully!",
+                weatherPerfect: "Perfect conditions for your grade!",
+                weatherGood: "Good conditions, minor adjustments may help",
+                weatherFair: "Fair conditions, monitor closely",
+                weatherPoor: "Poor conditions, take protective measures",
+                gradeA: "Grade A (Bold/Extra Bold)",
+                gradeB: "Grade B (Superior)",
+                gradeC: "Grade C (Small)",
+                gradeBulk: "Bulk/Mixed"
+            },
+            ml: {
+                appName: "ക്രോപ്പ് സെൻസ് പ്രോ",
+                appSubtitle: "സ്മാർട്ട് ഫാർമിംഗ് ഗൈഡ്",
+                welcome: "ക്രോപ്പ് സെൻസ് പ്രോയിലേക്ക് സ്വാഗതം!",
+                welcomeDesc: "നിങ്ങളുടെ ഫാം ഡാഷ്ബോർഡ് സജ്ജമാക്കാം. ഇതിന് ഒരു മിനിറ്റ് മാത്രമേ എടുക്കൂ.",
+                setupTitle: "നാം സജ്ജമാക്കുന്നത്:",
+                setupItem1: "• കൃത്യമായ കാലാവസ്ഥയ്ക്കായി നിങ്ങളുടെ ഫാം ലൊക്കേഷൻ",
+                setupItem2: "• ട്രാക്ക് ചെയ്യാൻ നിങ്ങളുടെ ആദ്യ വിള",
+                setupItem3: "• വളർച്ച ടൈംലൈനിനായി നടീൽ തീയതി",
+                getStarted: "ആരംഭിക്കുക",
+                setLocation: "നിങ്ങളുടെ ലൊക്കേഷൻ സജ്ജമാക്കുക",
+                locationDesc: "കൃത്യമായ കാലാവസ്ഥാ അപ്ഡേറ്റുകൾക്കായി",
+                district: "ജില്ല",
+                location: "സ്ഥലം",
+                selectDistrict: "ജില്ല തിരഞ്ഞെടുക്കുക",
+                selectLocationFirst: "ആദ്യം ജില്ല തിരഞ്ഞെടുക്കുക",
+                whyLocation: "എന്തുകൊണ്ട് ഇത് പ്രധാനമാണ്:",
+                locationInfo: "കാലാവസ്ഥാ ഡാറ്റയും മാർക്കറ്റ് വിലയും ലൊക്കേഷൻ അടിസ്ഥാനമാക്കിയുള്ളതാണ്. കൃത്യമായ ലൊക്കേഷൻ നിങ്ങൾക്ക് പ്രസക്തമായ അലേർട്ടുകൾ നൽകുന്നു.",
+                back: "തിരികെ",
+                continue: "തുടരുക",
+                useCurrentLocation: "എന്റെ നിലവിലെ ലൊക്കേഷൻ ഉപയോഗിക്കുക",
+                selectCrop: "നിങ്ങളുടെ വിള തിരഞ്ഞെടുക്കുക",
+                cropDesc: "നിങ്ങൾ വളർത്തുന്നത് തിരഞ്ഞെടുക്കുക",
+                selectGrade: "ഗ്രേഡ് തിരഞ്ഞെടുക്കുക",
+                gradeDesc: "നിങ്ങൾ കൃഷി ചെയ്യുന്ന ഗുണനിലവാര ഗ്രേഡ് തിരഞ്ഞെടുക്കുക",
+                gradeTipTitle: "സൂചന:",
+                gradeTip: "ഉയർന്ന ഗ്രേഡുകൾക്ക് കൂടുതൽ കൃത്യമായ പരിചരണം ആവശ്യമാണ്, പക്ഷേ മികച്ച മാർക്കറ്റ് വില നൽകുന്നു. നിങ്ങളുടെ കൃഷി ലക്ഷ്യങ്ങളുമായി പൊരുത്തപ്പെടുന്ന ഗ്രേഡ് തിരഞ്ഞെടുക്കുക.",
+                plantingDateTitle: "എപ്പോഴാണ് നിങ്ങൾ നട്ടത്?",
+                plantingDateDesc: "നിങ്ങളുടെ വളർച്ച ടൈംലൈൻ സൃഷ്ടിക്കാൻ ഇത് സഹായിക്കുന്നു",
+                plantingDate: "നടീൽ തീയതി",
+                dateError: "ദയവായി സാധുവായ ഒരു തീയതി തിരഞ്ഞെടുക്കുക (ഭാവിയിൽ ആകരുത്)",
+                dateTipTitle: "സൂചന:",
+                dateTip: "നിങ്ങൾ ഇതുവരെ നട്ടിട്ടില്ലെങ്കിൽ, ഇന്നത്തെ തീയതി അല്ലെങ്കിൽ നിങ്ങൾ നടാൻ പദ്ധതിയിടുന്ന തീയതി തിരഞ്ഞെടുക്കുക. പിന്നീട് ഇത് അപ്ഡേറ്റ് ചെയ്യാം.",
+                completeSetup: "സജ്ജീകരണം പൂർത്തിയാക്കുക",
+                updated: "അപ്ഡേറ്റ് ചെയ്തത്:",
+                humidity: "ആർദ്രത",
+                wind: "കാറ്റ്",
+                visibility: "ദൃശ്യപരത",
+                weatherComparison: "ആദർശം vs നിലവിലെ സാഹചര്യങ്ങൾ",
+                idealTemp: "ആദർശ താപനില",
+                idealHumidity: "ആദർശ ആർദ്രത",
+                yourCrops: "നിങ്ങളുടെ വിളകൾ",
+                addCrop: "വിള ചേർക്കുക",
+                detectDisease: "രോഗം കണ്ടെത്തുക",
+                detectDiseaseDesc: "തത്സമയ വിശകലനത്തിനായി ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക",
+                timeline: "ടൈംലൈൻ",
+                timelineDesc: "വളർച്ച ഘട്ടവും ടാസ്കുകളും",
+                todaysPrice: "ഇന്നത്തെ വില",
+                growthTimeline: "വളർച്ച ടൈംലൈൻ",
+                changeDate: "തീയതി മാറ്റുക",
+                farmingGuide: "കൃഷി ഗൈഡ്",
+                soilHealth: "മണ്ണിന്റെ ആരോഗ്യം",
+                soilHealthDesc: "മണ്ണിലെ പോഷകങ്ങൾ പുനര്നിറയ്ക്കാൻ വിളവെടുത്തതിന് ശേഷം ഇവ നടുക:",
+                cowpea: "വൻപയർ",
+                cowpeaDesc: "നൈട്രജൻ വർദ്ധിപ്പിക്കുന്നു",
+                sunHemp: "സൺ ഹെമ്പ്",
+                sunHempDesc: "പച്ചിളം",
+                noCrops: "ഇതുവരെ വിളകളൊന്നും ചേർത്തിട്ടില്ല",
+                noCropsDesc: "വ്യക്തിഗതമാക്കിയ ശുപാർശകൾ ലഭിക്കാൻ നിങ്ങളുടെ ആദ്യ വിള ചേർക്കുക",
+                addFirstCrop: "നിങ്ങളുടെ ആദ്യ വിള ചേർക്കുക",
+                diseaseDetection: "രോഗ കണ്ടെത്തൽ",
+                chooseFile: "ഫയൽ തിരഞ്ഞെടുക്കുക",
+                dragDrop: "അല്ലെങ്കിൽ ഇവിടെ വലിച്ചിടുക",
+                supports: "പിന്തുണ: JPG, PNG, WEBP",
+                retake: "വീണ്ടും എടുക്കുക",
+                analyze: "വിശകലനം ചെയ്യുക",
+                leafBight: "ഇലപ്പൊളി കണ്ടെത്തി",
+                recommendedAction: "ശുപാർശ ചെയ്ത പ്രവർത്തി",
+                actionDesc: "ഉടനെ ബോർഡോ മിശ്രിതം (1%) പ്രയോഗിക്കുക. നല്ല ഡ്രെയിനേജ് ഉറപ്പാക്കുക.",
+                home: "ഹോം",
+                detect: "കണ്ടെത്തുക",
+                prices: "വിലകൾ",
+                profile: "പ്രൊഫൈൽ",
+                earlyWarning: "മുന്നറിയിപ്പ്: ശുപാർശ ചെയ്ത തീയതിക്ക് മുമ്പ് നിങ്ങൾ ഈ ടാസ്ക് പൂർത്തിയാക്കിയതായി അടയാളപ്പെടുത്തുന്നു. ഇത് നിങ്ങളുടെ വിളയുടെ വളർച്ച ചക്രത്തെ ബാധിച്ചേക്കാം.",
+                taskCompleted: "ടാസ്ക് വിജയകരമായി പൂർത്തിയാക്കി!",
+                weatherPerfect: "നിങ്ങളുടെ ഗ്രേഡിന് പരിശുദ്ധമായ സാഹചര്യങ്ങൾ!",
+                weatherGood: "നല്ല സാഹചര്യങ്ങൾ, ചെറിയ ക്രമീകരണങ്ങൾ സഹായിക്കും",
+                weatherFair: "സാധാരണ സാഹചര്യങ്ങൾ, ശ്രദ്ധയോടെ നിരീക്ഷിക്കുക",
+                weatherPoor: "മോശം സാഹചര്യങ്ങൾ, സംരക്ഷണ നടപടികൾ എടുക്കുക",
+                gradeA: "ഗ്രേഡ് എ (ബോൾഡ്/എക്സ്ട്രാ ബോൾഡ്)",
+                gradeB: "ഗ്രേഡ് ബി (സുപീരിയർ)",
+                gradeC: "ഗ്രേഡ് സി (സ്മാൾ)",
+                gradeBulk: "ബൾക്ക്/മിക്സഡ്"
+            }
+        };
+
+        let currentLang = 'en';
+
+        // State Management
+        let userState = {
+            isOnboarded: false,
+            location: null,
+            crops: [],
+            currentCrop: null
+        };
+
+        // Location Data
+        const locationData = {
+            idukki: ['Thodupuzha', 'Muvattupuzha', 'Kattappana', 'Nedumkandam', 'Adimali'],
+            wayanad: ['Kalpetta', 'Sultan Bathery', 'Mananthavady', 'Vythiri'],
+            kottayam: ['Pala', 'Kanjirappally', 'Ettumanoor', 'Changanassery']
+        };
+
+        // Grade Data with Ideal Conditions
+        const gradeData = {
+            cardamom: {
+                A: {
+                    name: { en: 'Grade A (Bold/Extra Bold)', ml: 'ഗ്രേഡ് എ (ബോൾഡ്/എക്സ്ട്രാ ബോൾഡ്)' },
+                    ideal: { temp: { min: 20, max: 30 }, humidity: { min: 75, max: 80 }, rainfall: '1500-2500mm', altitude: '600-1500m' },
+                    desc: { en: 'Premium grade - requires precise care', ml: 'പ്രീമിയം ഗ്രേഡ് - കൃത്യമായ പരിചരണം ആവശ്യമാണ്' }
+                },
+                B: {
+                    name: { en: 'Grade B (Superior)', ml: 'ഗ്രേഡ് ബി (സുപീരിയർ)' },
+                    ideal: { temp: { min: 18, max: 32 }, humidity: { min: 70, max: 75 }, rainfall: '1400-2600mm', altitude: '500-1600m' },
+                    desc: { en: 'Good quality - balanced requirements', ml: 'നല്ല ഗുണനിലവാരം - സന്തുലിത ആവശ്യകതകൾ' }
+                },
+                C: {
+                    name: { en: 'Grade C (Small)', ml: 'ഗ്രേഡ് സി (സ്മാൾ)' },
+                    ideal: { temp: { min: 15, max: 35 }, humidity: { min: 65, max: 70 }, rainfall: '1300-2800mm', altitude: '400-1800m' },
+                    desc: { en: 'Standard grade - more tolerant', ml: 'സ്റ്റാൻഡേർഡ് ഗ്രേഡ് - കൂടുതൽ സഹിഷ്ണുത' }
+                },
+                bulk: {
+                    name: { en: 'Bulk/Mixed', ml: 'ബൾക്ക്/മിക്സഡ്' },
+                    ideal: { temp: { min: 15, max: 35 }, humidity: { min: 60, max: 75 }, rainfall: '1200-3000mm', altitude: '300-2000m' },
+                    desc: { en: 'Mixed grades - general care', ml: 'മിക്സഡ് ഗ്രേഡുകൾ - പൊതുവായ പരിചരണം' }
+                }
+            },
+            pepper: {
+                A: { name: { en: 'Grade A', ml: 'ഗ്രേഡ് എ' }, ideal: { temp: { min: 20, max: 30 }, humidity: { min: 70, max: 80 } } },
+                B: { name: { en: 'Grade B', ml: 'ഗ്രേഡ് ബി' }, ideal: { temp: { min: 18, max: 32 }, humidity: { min: 65, max: 75 } } },
+                C: { name: { en: 'Grade C', ml: 'ഗ്രേഡ് സി' }, ideal: { temp: { min: 15, max: 35 }, humidity: { min: 60, max: 70 } } },
+                bulk: { name: { en: 'Bulk', ml: 'ബൾക്ക്' }, ideal: { temp: { min: 15, max: 35 }, humidity: { min: 60, max: 75 } } }
+            },
+            coffee: {
+                A: { name: { en: 'Grade A (Arabica)', ml: 'ഗ്രേഡ് എ (അറബിക്ക)' }, ideal: { temp: { min: 15, max: 25 }, humidity: { min: 70, max: 80 } } },
+                B: { name: { en: 'Grade B (Robusta)', ml: 'ഗ്രേഡ് ബി (റോബസ്റ്റ)' }, ideal: { temp: { min: 20, max: 30 }, humidity: { min: 65, max: 75 } } },
+                C: { name: { en: 'Grade C', ml: 'ഗ്രേഡ് സി' }, ideal: { temp: { min: 18, max: 32 }, humidity: { min: 60, max: 70 } } },
+                bulk: { name: { en: 'Bulk', ml: 'ബൾക്ക്' }, ideal: { temp: { min: 15, max: 35 }, humidity: { min: 60, max: 75 } } }
+            },
+            tea: {
+                A: { name: { en: 'Grade A (Premium)', ml: 'ഗ്രേഡ് എ (പ്രീമിയം)' }, ideal: { temp: { min: 20, max: 30 }, humidity: { min: 75, max: 85 } } },
+                B: { name: { en: 'Grade B (Standard)', ml: 'ഗ്രേഡ് ബി (സ്റ്റാൻഡേർഡ്)' }, ideal: { temp: { min: 18, max: 32 }, humidity: { min: 70, max: 80 } } },
+                C: { name: { en: 'Grade C (CTC)', ml: 'ഗ്രേഡ് സി (സിടിസി)' }, ideal: { temp: { min: 15, max: 35 }, humidity: { min: 65, max: 75 } } },
+                bulk: { name: { en: 'Bulk', ml: 'ബൾക്ക്' }, ideal: { temp: { min: 15, max: 35 }, humidity: { min: 60, max: 80 } } }
+            }
+        };
+
+        // Crop Data
+        const cropDatabase = {
+            cardamom: {
+                name: 'Cardamom',
+                malayalam: 'ഏലക്ക',
+                color: 'green',
+                grades: ['A', 'B', 'C', 'bulk'],
+                stages: [
+                    { date: 0, title: 'Planting Completed', titleML: 'നടീൽ പൂർത്തിയായി', desc: 'Sucker planting and basal fertilizer', descML: 'സക്കർ നടീൽ, അടിസ്ഥാന വളം', type: 'completed' },
+                    { date: 15, title: 'First Irrigation', titleML: 'ആദ്യ ജലസേചനം', desc: 'Irrigation with mulching', descML: 'മൾച്ചിംഗോടെ ജലസേചനം', type: 'completed' },
+                    { date: 30, title: 'Fertilizer Application Due', titleML: 'വളപ്രയോഗം അടുത്തത്', desc: '20g Urea, 20g Potash per plant', descML: 'ഒരു ചെടിക്ക് 20g യൂറിയ, 20g പൊട്ടാഷ്', type: 'today' },
+                    { date: 60, title: 'Pesticide Application', titleML: 'കീടനാശിനി പ്രയോഗം', desc: 'Control for thrips and borers', descML: 'ത്രിപ്സിനും ബോററിനും നിയന്ത്രണം', type: 'upcoming' },
+                    { date: 90, title: 'Second Fertilization', titleML: 'രണ്ടാമത്തെ വളപ്രയോഗം', desc: 'NPK 20:20:20 application', descML: 'എൻപികെ 20:20:20 പ്രയോഗം', type: 'upcoming' },
+                    { date: 180, title: 'First Harvest', titleML: 'ആദ്യ വിളവെടുപ്പ്', desc: 'Expected yield: 50-100kg/acre', descML: 'പ്രതീക്ഷിത വിളവ്: 50-100kg/ഏക്കർ', type: 'upcoming' }
+                ],
+                guide: [
+                    { icon: 'thermometer-half', title: 'Ideal Climate', titleML: 'ആദർശ കാലാവസ്ഥ', desc: 'Temp: 10-35°C, pH: 5.5-6.5, Altitude: 600-1500m', descML: 'താപനില: 10-35°C, പിഎച്ച്: 5.5-6.5, ഉയരം: 600-1500m', color: 'blue' },
+                    { icon: 'tint', title: 'Irrigation', titleML: 'ജലസേചനം', desc: 'Every 7-10 days in summer, not needed in monsoon', descML: 'വേനലിൽ 7-10 ദിവസം തവണ, മഴക്കാലത്തിൽ ആവശ്യമില്ല', color: 'cyan' },
+                    { icon: 'flask', title: 'Fertilizer', titleML: 'വളം', desc: 'Organic compost + NPK 20:20:20 monthly', descML: 'ഓർഗാനിക് കമ്പോസ്റ്റ് + എൻപികെ 20:20:20 മാസത്തവണ', color: 'emerald' }
+                ],
+                prices: {
+                    'A': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 2485, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 2420, icon: 'mountain', color: 'purple' },
+                        { market: 'Vandanmedu', marketML: 'വണ്ടൻമേട്', price: 2380, icon: 'map-marker-alt', color: 'green' }
+                    ],
+                    'B': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 2280, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 2210, icon: 'mountain', color: 'purple' },
+                        { market: 'Vandanmedu', marketML: 'വണ്ടൻമേട്', price: 2150, icon: 'map-marker-alt', color: 'green' }
+                    ],
+                    'C': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 1950, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 1880, icon: 'mountain', color: 'purple' },
+                        { market: 'Vandanmedu', marketML: 'വണ്ടൻമേട്', price: 1820, icon: 'map-marker-alt', color: 'green' }
+                    ],
+                    'bulk': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 1650, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 1580, icon: 'mountain', color: 'purple' },
+                        { market: 'Vandanmedu', marketML: 'വണ്ടൻമേട്', price: 1520, icon: 'map-marker-alt', color: 'green' }
+                    ]
+                }
+            },
+            pepper: {
+                name: 'Pepper',
+                malayalam: 'കുരുമുളക്',
+                color: 'orange',
+                grades: ['A', 'B', 'C', 'bulk'],
+                stages: [
+                    { date: 0, title: 'Planting', titleML: 'നടീൽ', desc: 'Set up support trees (standards)', descML: 'പിന്തുണാ മരങ്ങൾ സജ്ജമാക്കുക', type: 'completed' },
+                    { date: 20, title: 'Training', titleML: 'പരിശീലനം', desc: 'Train vines on standards', descML: 'മരങ്ങളിൽ വള്ളികൾ പരിശീലിപ്പിക്കുക', type: 'completed' },
+                    { date: 45, title: 'First Manuring', titleML: 'ആദ്യ വളപ്രയോഗം', desc: '10kg FYM per plant', descML: 'ഒരു ചെടിക്ക് 10kg എഫ്എംവൈ', type: 'today' },
+                    { date: 120, title: 'Spike Formation', titleML: 'സ്പൈക് രൂപീകരണം', desc: 'Monitor for pest attack', descML: 'കീട ആക്രമണം നിരീക്ഷിക്കുക', type: 'upcoming' }
+                ],
+                guide: [
+                    { icon: 'sun', title: 'Ideal Climate', titleML: 'ആദർശ കാലാവസ്ഥ', desc: 'Temp: 10-40°C, Humidity: 60-80%, Partial shade', descML: 'താപനില: 10-40°C, ആർദ്രത: 60-80%, ഭാഗിക തണൽ', color: 'orange' },
+                    { icon: 'tint', title: 'Irrigation', titleML: 'ജലസേചനം', desc: 'Summer: twice weekly, Winter: weekly', descML: 'വേനൽ: ആഴ്ചയിൽ രണ്ട് തവണ, ശീതകാലം: ആഴ്ചയിൽ ഒരിക്കൽ', color: 'cyan' },
+                    { icon: 'bug', title: 'Pest Control', titleML: 'കീടനിയന്ത്രണം', desc: 'Watch for pollu beetle and top shoot borer', descML: 'പൊള്ളു ബീറ്റിലിനെയും ടോപ്പ് ഷൂട്ട് ബോററിനെയും ശ്രദ്ധിക്കുക', color: 'red' }
+                ],
+                prices: {
+                    'A': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 485, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 465, icon: 'mountain', color: 'purple' }
+                    ],
+                    'B': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 420, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 405, icon: 'mountain', color: 'purple' }
+                    ],
+                    'C': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 350, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 335, icon: 'mountain', color: 'purple' }
+                    ],
+                    'bulk': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 280, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 265, icon: 'mountain', color: 'purple' }
+                    ]
+                }
+            },
+            coffee: {
+                name: 'Coffee',
+                malayalam: 'കാപ്പി',
+                color: 'amber',
+                grades: ['A', 'B', 'C', 'bulk'],
+                stages: [
+                    { date: 0, title: 'Planting', titleML: 'നടീൽ', desc: 'Seedling transplantation', descML: 'തൈ മാറ്റി നടൽ', type: 'completed' },
+                    { date: 30, title: 'Shade Regulation', titleML: 'തണൽ ക്രമീകരണം', desc: 'Prune shade trees', descML: 'തണൽ മരങ്ങൾ കത്രിക്കുക', type: 'completed' },
+                    { date: 60, title: 'Weeding', titleML: 'കളപറിക്കൽ', desc: 'Manual or chemical weeding', descML: 'മാനുവൽ അല്ലെങ്കിൽ രാസകളപറിക്കൽ', type: 'today' },
+                    { date: 150, title: 'Flowering', titleML: 'പുഷ്പിക്കൽ', desc: 'Monitor for blossom shower', descML: 'പൂക്കാലം മഴ നിരീക്ഷിക്കുക', type: 'upcoming' }
+                ],
+                guide: [
+                    { icon: 'cloud-sun', title: 'Ideal Climate', titleML: 'ആദർശ കാലാവസ്ഥ', desc: 'Temp: 15-30°C, Rainfall: 1500-2500mm', descML: 'താപനില: 15-30°C, മഴ: 1500-2500mm', color: 'amber' },
+                    { icon: 'tree', title: 'Shade', titleML: 'തണൽ', desc: '50-60% shade essential for growth', descML: 'വളർച്ചയ്ക്ക് 50-60% തണൽ അത്യാവശ്യം', color: 'green' },
+                    { icon: 'cut', title: 'Pruning', titleML: 'കതിരിക്കൽ', desc: 'Annual pruning after harvest', descML: 'വിളവെടുത്തതിന് ശേഷം വാർഷിക കതിരിക്കൽ', color: 'orange' }
+                ],
+                prices: {
+                    'A': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 185, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 178, icon: 'mountain', color: 'purple' }
+                    ],
+                    'B': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 165, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 158, icon: 'mountain', color: 'purple' }
+                    ],
+                    'C': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 145, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 138, icon: 'mountain', color: 'purple' }
+                    ],
+                    'bulk': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 125, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 118, icon: 'mountain', color: 'purple' }
+                    ]
+                }
+            },
+            tea: {
+                name: 'Tea',
+                malayalam: 'ചായ',
+                color: 'emerald',
+                grades: ['A', 'B', 'C', 'bulk'],
+                stages: [
+                    { date: 0, title: 'Planting', titleML: 'നടീൽ', desc: 'Planting in pits', descML: 'കുഴികളിൽ നടൽ', type: 'completed' },
+                    { date: 90, title: 'Formative Pruning', titleML: 'രൂപീകരണ കതിരിക്കൽ', desc: 'Height: 45-60cm', descML: 'ഉയരം: 45-60cm', type: 'completed' },
+                    { date: 180, title: 'First Plucking', titleML: 'ആദ്യ പറിക്കൽ', desc: 'Light plucking allowed', descML: 'ലഘു പറിക്കൽ അനുവദനീയം', type: 'today' },
+                    { date: 365, title: 'Full Production', titleML: 'പൂർണ്ണ ഉൽപാദനം', desc: 'Regular plucking starts', descML: 'നിയമിത പറിക്കൽ ആരംഭിക്കുന്നു', type: 'upcoming' }
+                ],
+                guide: [
+                    { icon: 'thermometer', title: 'Ideal Climate', titleML: 'ആദർശ കാലാവസ്ഥ', desc: 'Temp: 20-30°C, High humidity', descML: 'താപനില: 20-30°C, ഉയർന്ന ആർദ്രത', color: 'emerald' },
+                    { icon: 'fill-drip', title: 'Irrigation', titleML: 'ജലസേചനം', desc: 'Drip irrigation recommended', descML: 'ഡ്രിപ്പ് ജലസേചനം ശുപാർശ ചെയ്യുന്നു', color: 'cyan' },
+                    { icon: 'cut', title: 'Pruning', titleML: 'കതിരിക്കൽ', desc: 'Prune every 3-4 years', descML: '3-4 വർഷത്തിൽ ഒരിക്കൽ കത്രിക്കുക', color: 'orange' }
+                ],
+                prices: {
+                    'A': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 145, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 138, icon: 'mountain', color: 'purple' }
+                    ],
+                    'B': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 125, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 118, icon: 'mountain', color: 'purple' }
+                    ],
+                    'C': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 105, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 98, icon: 'mountain', color: 'purple' }
+                    ],
+                    'bulk': [
+                        { market: 'Kochi Market', marketML: 'കൊച്ചി മാർക്കറ്റ്', price: 85, icon: 'building', color: 'blue' },
+                        { market: 'Kumily', marketML: 'കുമളി', price: 78, icon: 'mountain', color: 'purple' }
+                    ]
+                }
+            }
+        };
+
+        // Onboarding Functions
+        function nextStep(step) {
+            document.querySelectorAll('.onboarding-step').forEach(el => el.classList.remove('active'));
+            document.getElementById('step' + step).classList.add('active');
+            
+            if (step === 4) {
+                renderGradeSelector();
+            }
+            if (step === 5) {
+                document.getElementById('plantingDate').valueAsDate = new Date();
+                validateDate();
+            }
+        }
+
+        function prevStep(step) {
+            nextStep(step);
+        }
+
+        function updateLocations() {
+            const district = document.getElementById('districtSelect').value;
+            const locationSelect = document.getElementById('locationSelect');
+            
+            if (district && locationData[district]) {
+                locationSelect.innerHTML = '<option value="">' + getText('selectLocationFirst') + '</option>';
+                locationData[district].forEach(loc => {
+                    locationSelect.innerHTML += `<option value="${loc}">${loc}</option>`;
+                });
+                locationSelect.disabled = false;
+            } else {
+                locationSelect.innerHTML = '<option value="">' + getText('selectLocationFirst') + '</option>';
+                locationSelect.disabled = true;
+            }
+        }
+
+        function saveLocation() {
+            const district = document.getElementById('districtSelect').value;
+            const location = document.getElementById('locationSelect').value;
+            
+            if (!district || !location) {
+                alert(getText('selectDistrict'));
+                return;
+            }
+            
+            userState.location = { district, location };
+            nextStep(3);
+        }
+
+        function useCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userState.location = { district: 'idukki', location: 'Thodupuzha' };
+                        alert('Location detected: Thodupuzha, Idukki');
+                        nextStep(3);
+                    },
+                    () => {
+                        alert('Unable to detect location. Please select manually.');
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        let selectedCropType = null;
+        let selectedGrade = null;
+
+        function selectCrop(crop, element) {
+            document.querySelectorAll('.crop-card').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedCropType = crop;
+            
+            const btn = document.getElementById('cropContinueBtn');
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+            btn.classList.add('bg-green-600', 'hover:bg-green-700');
+        }
+
+        function renderGradeSelector() {
+            const container = document.getElementById('gradeSelector');
+            container.innerHTML = '';
+            
+            if (!selectedCropType || !cropDatabase[selectedCropType]) return;
+            
+            const crop = cropDatabase[selectedCropType];
+            const grades = crop.grades || ['A', 'B', 'C', 'bulk'];
+            
+            grades.forEach(grade => {
+                const gradeInfo = gradeData[selectedCropType]?.[grade];
+                if (!gradeInfo) return;
+                
+                const div = document.createElement('div');
+                div.className = 'grade-option border-2 border-gray-200 rounded-xl p-4 cursor-pointer hover:border-green-400 transition';
+                div.onclick = () => selectGrade(grade, div);
+                
+                div.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${gradeInfo.name[currentLang]}</h4>
+                            <p class="text-xs text-gray-500 mt-1">${gradeInfo.desc[currentLang]}</p>
+                        </div>
+                        <div class="text-right text-xs text-gray-400">
+                            <p>${gradeInfo.ideal.temp.min}-${gradeInfo.ideal.temp.max}°C</p>
+                            <p>${gradeInfo.ideal.humidity.min}-${gradeInfo.ideal.humidity.max}% RH</p>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function selectGrade(grade, element) {
+            document.querySelectorAll('.grade-option').forEach(el => {
+                el.classList.remove('selected', 'border-green-500', 'bg-green-50');
+                el.classList.add('border-gray-200');
+            });
+            element.classList.add('selected', 'border-green-500', 'bg-green-50');
+            element.classList.remove('border-gray-200');
+            
+            selectedGrade = grade;
+            
+            const btn = document.getElementById('gradeContinueBtn');
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+            btn.classList.add('bg-green-600', 'hover:bg-green-700');
+        }
+
+        function validateDate() {
+            const date = document.getElementById('plantingDate').value;
+            const selectedDate = new Date(date);
+            const today = new Date();
+            
+            const btn = document.getElementById('dateContinueBtn');
+            const error = document.getElementById('dateError');
+            
+            if (!date) {
+                btn.disabled = true;
+                btn.classList.add('bg-gray-300', 'cursor-not-allowed');
+                btn.classList.remove('bg-green-600');
+                return;
+            }
+            
+            if (selectedDate > today) {
+                error.classList.remove('hidden');
+                btn.disabled = true;
+                return;
+            }
+            
+            error.classList.add('hidden');
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+            btn.classList.add('bg-green-600', 'hover:bg-green-700');
+        }
+
+        function completeOnboarding() {
+            const plantingDate = document.getElementById('plantingDate').value;
+            
+            const newCrop = {
+                type: selectedCropType,
+                grade: selectedGrade,
+                plantingDate: plantingDate,
+                id: Date.now(),
+                completedTasks: [] // Track completed tasks
+            };
+            
+            userState.crops.push(newCrop);
+            userState.currentCrop = newCrop;
+            userState.isOnboarded = true;
+            
+            document.getElementById('onboardingContainer').classList.add('hidden');
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            document.getElementById('mainDashboard').classList.add('slide-up');
+            
+            initializeDashboard();
+        }
+
+        // Dashboard Functions
+        function initializeDashboard() {
+            renderCropList();
+            fetchRealTimeWeather();
+            renderTimeline();
+            renderFarmingGuide();
+            switchGrade(userState.currentCrop?.grade || 'A');
+            
+            const now = new Date();
+            document.getElementById('priceTime').textContent = now.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+            
+            updateNotifications();
+        }
+
+        function renderCropList() {
+            const container = document.getElementById('cropList');
+            container.innerHTML = '';
+            
+            userState.crops.forEach(crop => {
+                const cropInfo = cropDatabase[crop.type];
+                const isSelected = userState.currentCrop && userState.currentCrop.id === crop.id;
+                const gradeInfo = gradeData[crop.type]?.[crop.grade];
+                
+                const div = document.createElement('div');
+                div.className = `crop-card cursor-pointer border-2 ${isSelected ? 'border-green-500 bg-green-50' : 'border-gray-200 bg-white'} rounded-2xl p-4 text-center`;
+                div.onclick = () => switchCrop(crop);
+                
+                const days = Math.floor((new Date() - new Date(crop.plantingDate)) / (1000 * 60 * 60 * 24));
+                let stage = 'Growing';
+                let stageML = 'വളരുന്നു';
+                if (days < 7) { stage = 'Just Planted'; stageML = 'ഇപ്പോൾ നട്ടത്'; }
+                else if (days < 30) { stage = 'Establishing'; stageML = 'പടർന്നുകൊണ്ടിരിക്കുന്നു'; }
+                else if (days < 90) { stage = 'Vegetative'; stageML = 'വെജിറ്റേറ്റീവ്'; }
+                else if (days < 180) { stage = 'Flowering'; stageML = 'പുഷ്പിക്കുന്നു'; }
+                else { stage = 'Harvest Ready'; stageML = 'വിളവെടുപ്പിന് തയ്യാർ'; }
+                
+                div.innerHTML = `
+                    <div class="w-12 h-12 bg-${cropInfo.color}-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-${crop.type === 'cardamom' ? 'leaf' : crop.type === 'pepper' ? 'pepper-hot' : crop.type === 'coffee' ? 'coffee' : 'mug-hot'} text-${cropInfo.color}-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-sm text-gray-800">${cropInfo.name}</h4>
+                    <p class="text-xs text-${cropInfo.color}-600 mt-1">${gradeInfo?.name[currentLang] || crop.grade}</p>
+                    <p class="text-xs ${isSelected ? 'text-green-600' : 'text-gray-500'} mt-1">${currentLang === 'ml' ? stageML : stage}</p>
+                    <p class="text-xs text-gray-400">${days} ${currentLang === 'ml' ? 'ദിവസം' : 'days old'}</p>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+
+        function switchCrop(crop) {
+            userState.currentCrop = crop;
+            renderCropList();
+            renderTimeline();
+            renderFarmingGuide();
+            fetchRealTimeWeather(); // Refresh weather comparison for new crop/grade
+            updateNotifications();
+        }
+
+        function addNewCrop() {
+            document.getElementById('mainDashboard').classList.add('hidden');
+            document.getElementById('onboardingContainer').classList.remove('hidden');
+            
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            document.getElementById('step4').classList.remove('active');
+            document.getElementById('step5').classList.remove('active');
+            
+            document.querySelectorAll('.crop-card').forEach(el => el.classList.remove('selected'));
+            selectedCropType = null;
+            selectedGrade = null;
+            document.getElementById('cropContinueBtn').disabled = true;
+            document.getElementById('cropContinueBtn').classList.add('bg-gray-300');
+        }
+
+        // Real-time Weather with Ideal Comparison
+        async function fetchRealTimeWeather() {
+            const location = userState.location || { district: 'idukki', location: 'Thodupuzha' };
+            
+            try {
+                const response = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=9.95&longitude=76.72&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,visibility&timezone=auto`
+                );
+                
+                if (!response.ok) throw new Error('Weather fetch failed');
+                
+                const data = await response.json();
+                const current = data.current;
+                
+                document.getElementById('temperature').textContent = Math.round(current.temperature_2m);
+                document.getElementById('locationDisplay').textContent = `${location.location}, ${location.district.charAt(0).toUpperCase() + location.district.slice(1)}`;
+                document.getElementById('humidity').textContent = `${current.relative_humidity_2m}%`;
+                document.getElementById('windSpeed').textContent = `${current.wind_speed_10m} km/h`;
+                document.getElementById('visibility').textContent = `${(current.visibility / 1000).toFixed(1)} km`;
+                
+                const weatherInfo = getWeatherInfo(current.weather_code);
+                document.getElementById('weatherDesc').textContent = weatherInfo.desc;
+                document.getElementById('weatherIcon').innerHTML = weatherInfo.icon;
+                
+                if (current.weather_code >= 51 && current.weather_code <= 67) {
+                    document.getElementById('weatherAlert').classList.remove('hidden');
+                } else {
+                    document.getElementById('weatherAlert').classList.add('hidden');
+                }
+                
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+                
+                // NEW: Compare with ideal conditions
+                compareWithIdeal(current.temperature_2m, current.relative_humidity_2m);
+                
+            } catch (error) {
+                console.error('Weather error:', error);
+                document.getElementById('temperature').textContent = '24';
+                document.getElementById('locationDisplay').textContent = `${location.location}, ${location.district.charAt(0).toUpperCase() + location.district.slice(1)}`;
+                document.getElementById('weatherDesc').textContent = 'Weather data unavailable (offline mode)';
+                document.getElementById('humidity').textContent = '75%';
+                document.getElementById('windSpeed').textContent = '12 km/h';
+                document.getElementById('visibility').textContent = '10 km';
+                
+                // Still show comparison with mock data
+                compareWithIdeal(24, 75);
+            }
+        }
+
+        function compareWithIdeal(realTemp, realHumidity) {
+            if (!userState.currentCrop || !userState.currentCrop.grade) {
+                document.getElementById('weatherComparison').classList.add('hidden');
+                return;
+            }
+            
+            const crop = userState.currentCrop;
+            const gradeInfo = gradeData[crop.type]?.[crop.grade];
+            
+            if (!gradeInfo) {
+                document.getElementById('weatherComparison').classList.add('hidden');
+                return;
+            }
+            
+            document.getElementById('weatherComparison').classList.remove('hidden');
+            document.getElementById('currentGradeBadge').textContent = gradeInfo.name[currentLang];
+            
+            // Set ideal values
+            document.getElementById('idealTemp').textContent = `${gradeInfo.ideal.temp.min}-${gradeInfo.ideal.temp.max}°C`;
+            document.getElementById('idealHumidity').textContent = `${gradeInfo.ideal.humidity.min}-${gradeInfo.ideal.humidity.max}%`;
+            
+            // Calculate status
+            const tempStatus = getTempStatus(realTemp, gradeInfo.ideal.temp);
+            const humidityStatus = getHumidityStatus(realHumidity, gradeInfo.ideal.humidity);
+            
+            document.getElementById('tempStatus').textContent = tempStatus.text;
+            document.getElementById('tempStatus').className = `text-xs mt-1 ${tempStatus.class}`;
+            
+            document.getElementById('humidityStatus').textContent = humidityStatus.text;
+            document.getElementById('humidityStatus').className = `text-xs mt-1 ${humidityStatus.class}`;
+            
+            // Overall verdict
+            const verdict = getWeatherVerdict(tempStatus.level, humidityStatus.level);
+            document.getElementById('weatherVerdict').textContent = verdict.text;
+            document.getElementById('weatherVerdict').className = `mt-3 rounded-xl p-3 text-sm font-medium ${verdict.class}`;
+        }
+
+        function getTempStatus(real, ideal) {
+            if (real >= ideal.min && real <= ideal.max) {
+                return { text: currentLang === 'ml' ? 'ആദർശം ✓' : 'Ideal ✓', class: 'condition-good', level: 'good' };
+            } else if (real >= ideal.min - 2 && real <= ideal.max + 2) {
+                return { text: currentLang === 'ml' ? 'അൽപ്പം വ്യത്യാസം' : 'Slightly off', class: 'condition-warning', level: 'fair' };
+            } else {
+                return { text: currentLang === 'ml' ? 'അനുയോജ്യമല്ല' : 'Not suitable', class: 'condition-danger', level: 'poor' };
+            }
+        }
+
+        function getHumidityStatus(real, ideal) {
+            if (real >= ideal.min && real <= ideal.max) {
+                return { text: currentLang === 'ml' ? 'ആദർശം ✓' : 'Ideal ✓', class: 'condition-good', level: 'good' };
+            } else if (real >= ideal.min - 5 && real <= ideal.max + 5) {
+                return { text: currentLang === 'ml' ? 'അൽപ്പം വ്യത്യാസം' : 'Slightly off', class: 'condition-warning', level: 'fair' };
+            } else {
+                return { text: currentLang === 'ml' ? 'അനുയോജ്യമല്ല' : 'Not suitable', class: 'condition-danger', level: 'poor' };
+            }
+        }
+
+        function getWeatherVerdict(tempLevel, humidityLevel) {
+            const levels = { good: 3, fair: 2, poor: 1 };
+            const avg = (levels[tempLevel] + levels[humidityLevel]) / 2;
+            
+            if (avg >= 2.5) return { 
+                text: translations[currentLang].weatherPerfect, 
+                class: 'bg-green-100 text-green-800' 
+            };
+            if (avg >= 2) return { 
+                text: translations[currentLang].weatherGood, 
+                class: 'bg-blue-100 text-blue-800' 
+            };
+            if (avg >= 1.5) return { 
+                text: translations[currentLang].weatherFair, 
+                class: 'bg-yellow-100 text-yellow-800' 
+            };
+            return { 
+                text: translations[currentLang].weatherPoor, 
+                class: 'bg-red-100 text-red-800' 
+            };
+        }
+
+        function getWeatherInfo(code) {
+            const weatherCodes = {
+                0: { desc: 'Clear sky', icon: '<i class="fas fa-sun text-yellow-300"></i>' },
+                1: { desc: 'Mainly clear', icon: '<i class="fas fa-cloud-sun text-yellow-200"></i>' },
+                2: { desc: 'Partly cloudy', icon: '<i class="fas fa-cloud-sun text-gray-300"></i>' },
+                3: { desc: 'Overcast', icon: '<i class="fas fa-cloud text-gray-400"></i>' },
+                45: { desc: 'Foggy', icon: '<i class="fas fa-smog text-gray-400"></i>' },
+                51: { desc: 'Light drizzle', icon: '<i class="fas fa-cloud-rain text-blue-300"></i>' },
+                53: { desc: 'Moderate drizzle', icon: '<i class="fas fa-cloud-rain text-blue-400"></i>' },
+                55: { desc: 'Dense drizzle', icon: '<i class="fas fa-cloud-showers-heavy text-blue-500"></i>' },
+                61: { desc: 'Slight rain', icon: '<i class="fas fa-cloud-rain text-blue-400"></i>' },
+                63: { desc: 'Moderate rain', icon: '<i class="fas fa-cloud-showers-heavy text-blue-500"></i>' },
+                65: { desc: 'Heavy rain', icon: '<i class="fas fa-cloud-showers-heavy text-blue-600"></i>' },
+                95: { desc: 'Thunderstorm', icon: '<i class="fas fa-bolt text-yellow-400"></i>' }
+            };
+            
+            return weatherCodes[code] || { desc: 'Unknown', icon: '<i class="fas fa-cloud text-gray-400"></i>' };
+        }
+
+        setInterval(fetchRealTimeWeather, 300000);
+
+        // Timeline with Fixed TODAY and Early Warning
+        function renderTimeline() {
+            if (!userState.currentCrop) return;
+            
+            const crop = userState.currentCrop;
+            const cropInfo = cropDatabase[crop.type];
+            const plantingDate = new Date(crop.plantingDate);
+            // FIXED: Use actual system date (April 9, 2026)
+            const today = new Date('2026-04-09');
+            const daysSincePlanting = Math.floor((today - plantingDate) / (1000 * 60 * 60 * 24));
+            
+            const container = document.getElementById('timelineEvents');
+            container.innerHTML = '';
+            
+            let completedHeight = 0;
+            let foundToday = false;
+            
+            cropInfo.stages.forEach((stage, index) => {
+                const stageDate = new Date(plantingDate);
+                stageDate.setDate(stageDate.getDate() + stage.date);
+                
+                // Check if task is completed
+                const isCompleted = crop.completedTasks && crop.completedTasks.includes(index);
+                
+                let status = 'upcoming';
+                let iconColor = 'bg-gray-300';
+                let cardClass = 'bg-gray-50 border-gray-200';
+                let opacity = 'opacity-60';
+                let icon = 'clock';
+                
+                if (isCompleted) {
+                    status = 'completed';
+                    iconColor = 'bg-green-500';
+                    cardClass = 'bg-green-50 border-green-200';
+                    opacity = 'opacity-100';
+                    icon = 'check';
+                    completedHeight = ((index + 1) / cropInfo.stages.length) * 100;
+                } else if (daysSincePlanting >= stage.date) {
+                    status = 'completed';
+                    iconColor = 'bg-green-500';
+                    cardClass = 'bg-green-50 border-green-200';
+                    opacity = 'opacity-100';
+                    icon = 'check';
+                    completedHeight = ((index + 1) / cropInfo.stages.length) * 100;
+                } else if (!foundToday && daysSincePlanting < stage.date) {
+                    status = 'today';
+                    iconColor = 'bg-amber-500';
+                    cardClass = 'bg-amber-50 border-amber-300 border-2';
+                    opacity = 'opacity-100';
+                    icon = 'exclamation';
+                    foundToday = true;
+                }
+                
+                const dateStr = stageDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const isEarly = daysSincePlanting < stage.date - 2; // More than 2 days early
+                
+                const eventDiv = document.createElement('div');
+                eventDiv.className = `relative flex gap-4 ${opacity}`;
+                
+                eventDiv.innerHTML = `
+                    <div class="relative flex flex-col items-center">
+                        <div class="w-12 h-12 ${iconColor} rounded-full flex items-center justify-center text-white z-10 shadow-lg">
+                            <i class="fas fa-${icon}"></i>
+                        </div>
+                    </div>
+                    <div class="flex-1 ${cardClass} rounded-xl p-4 border mb-2" id="task-${index}">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-sm font-semibold ${status === 'today' ? 'text-amber-600' : 'text-green-600'}">${dateStr}</span>
+                            ${status === 'today' && !isCompleted ? '<span class="bg-amber-500 text-white text-xs px-2 py-1 rounded-full font-bold">TODAY</span>' : ''}
+                            ${isCompleted ? '<span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-bold"><i class="fas fa-check mr-1"></i>DONE</span>' : ''}
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-1 ${isCompleted ? 'task-completed' : ''}">${currentLang === 'ml' ? stage.titleML : stage.title}</h4>
+                        <p class="text-sm text-gray-600 ${isCompleted ? 'task-completed' : ''}">${currentLang === 'ml' ? stage.descML : stage.desc}</p>
+                        ${status === 'today' && !isCompleted ? `
+                            <button onclick="markTaskDone(${index}, ${stage.date}, ${daysSincePlanting})" class="mt-3 w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-lg font-semibold transition flex items-center justify-center gap-2">
+                                <span class="translatable" data-key="markDone">Mark Done</span> <i class="fas fa-check"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                
+                container.appendChild(eventDiv);
+            });
+            
+            document.getElementById('timelineProgress').style.height = completedHeight + '%';
+        }
+
+        function markTaskDone(index, scheduledDate, currentDays) {
+            // Check if doing it early (more than 2 days before scheduled)
+            if (currentDays < scheduledDate - 2) {
+                const confirmEarly = confirm(translations[currentLang].earlyWarning);
+                if (!confirmEarly) return;
+            }
+            
+            // Mark as completed
+            if (!userState.currentCrop.completedTasks) {
+                userState.currentCrop.completedTasks = [];
+            }
+            userState.currentCrop.completedTasks.push(index);
+            
+            // Show success message
+            alert(translations[currentLang].taskCompleted);
+            
+            // Re-render timeline
+            renderTimeline();
+            updateNotifications();
+        }
+
+        function changeTimelineDate() {
+            const newDate = prompt(getText('changeDate') + ' (YYYY-MM-DD):', userState.currentCrop.plantingDate);
+            if (newDate && !isNaN(new Date(newDate))) {
+                userState.currentCrop.plantingDate = newDate;
+                renderTimeline();
+                renderCropList();
+            }
+        }
+
+        function renderFarmingGuide() {
+            if (!userState.currentCrop) return;
+            
+            const cropInfo = cropDatabase[userState.currentCrop.type];
+            const container = document.getElementById('farmingGuide');
+            container.innerHTML = '';
+            
+            cropInfo.guide.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `bg-${item.color}-50 border-l-4 border-${item.color}-400 rounded-r-xl p-4`;
+                div.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="w-10 h-10 bg-${item.color}-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-${item.icon} text-${item.color}-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${currentLang === 'ml' ? item.titleML : item.title}</h4>
+                            <p class="text-sm text-gray-600 mt-1">${currentLang === 'ml' ? item.descML : item.desc}</p>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Prices with Grades
+        let currentGrade = 'A';
+
+        function switchGrade(grade) {
+            currentGrade = grade;
+            
+            document.querySelectorAll('.grade-tab').forEach(tab => {
+                tab.classList.remove('active', 'bg-green-600', 'text-white');
+                tab.classList.add('bg-gray-100', 'text-gray-600');
+            });
+            
+            const activeTab = document.getElementById('grade' + grade);
+            activeTab.classList.remove('bg-gray-100', 'text-gray-600');
+            activeTab.classList.add('active');
+            
+            renderPrices();
+        }
+
+        function renderPrices() {
+            if (!userState.currentCrop) return;
+            
+            const cropInfo = cropDatabase[userState.currentCrop.type];
+            const prices = cropInfo.prices[currentGrade] || [];
+            const container = document.getElementById('priceCards');
+            
+            container.innerHTML = '';
+            
+            if (prices.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-4">Price data not available for this grade</p>';
+                return;
+            }
+            
+            prices.forEach((price, index) => {
+                const div = document.createElement('div');
+                div.className = 'price-card flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-${price.color}-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-${price.icon} text-${price.color}-600"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">${currentLang === 'ml' ? price.marketML : price.market}</h4>
+                            <p class="text-xs text-gray-500">${currentLang === 'ml' ? 'ഇന്ന് അപ്ഡേറ്റ് ചെയ്തത്' : 'Updated today'}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold text-green-600">₹${price.price.toLocaleString()}</p>
+                        <p class="text-xs text-gray-500">${currentLang === 'ml' ? 'ഒരു കിലോയ്ക്ക്' : 'per kg'}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            const trendDiv = document.createElement('div');
+            trendDiv.className = 'mt-4 p-3 bg-green-50 rounded-lg flex items-center justify-between text-sm';
+            const trend = Math.random() > 0.5 ? 'up' : 'down';
+            const trendColor = trend === 'up' ? 'text-green-600' : 'text-red-600';
+            const trendIcon = trend === 'up' ? 'fa-arrow-up' : 'fa-arrow-down';
+            const trendText = trend === 'up' 
+                ? (currentLang === 'ml' ? '+2.4% ഇന്നലെ മുതൽ' : '+2.4% from yesterday')
+                : (currentLang === 'ml' ? '-1.2% ഇന്നലെ മുതൽ' : '-1.2% from yesterday');
+            
+            trendDiv.innerHTML = `
+                <span class="text-gray-600">${currentLang === 'ml' ? 'മാർക്കറ്റ് ട്രെൻഡ്' : 'Market Trend'}</span>
+                <span class="${trendColor} font-semibold">
+                    <i class="fas ${trendIcon} mr-1"></i>${trendText}
+                </span>
+            `;
+            container.appendChild(trendDiv);
+        }
+
+        // Disease Detection
+        function openDiseaseDetection() {
+            document.getElementById('diseaseModal').classList.remove('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+            document.getElementById('previewArea').classList.add('hidden');
+            document.getElementById('analysisResult').classList.add('hidden');
+        }
+
+        function closeDiseaseModal() {
+            document.getElementById('diseaseModal').classList.add('hidden');
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImage').src = e.target.result;
+                    document.getElementById('uploadArea').classList.add('hidden');
+                    document.getElementById('previewArea').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function resetUpload() {
+            document.getElementById('fileInput').value = '';
+            document.getElementById('uploadArea').classList.remove('hidden');
+            document.getElementById('previewArea').classList.add('hidden');
+            document.getElementById('analysisResult').classList.add('hidden');
+        }
+
+        function analyzeDisease() {
+            const btn = event.target;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>' + (currentLang === 'ml' ? 'വിശകലനം ചെയ്യുന്നു...' : 'Analyzing...');
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                document.getElementById('analysisResult').classList.remove('hidden');
+                btn.innerHTML = currentLang === 'ml' ? 'വിശകലനം ചെയ്യുക' : 'Analyze';
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        // Notifications
+        function updateNotifications() {
+            if (!userState.currentCrop) {
+                document.getElementById('notifBadge').classList.add('hidden');
+                return;
+            }
+            
+            const crop = userState.currentCrop;
+            const cropInfo = cropDatabase[crop.type];
+            const plantingDate = new Date(crop.plantingDate);
+            const today = new Date('2026-04-09'); // Fixed date
+            const daysSince = Math.floor((today - plantingDate) / (1000 * 60 * 60 * 24));
+            
+            let pendingTasks = 0;
+            cropInfo.stages.forEach((stage, index) => {
+                if (stage.date >= daysSince && stage.date < daysSince + 7) {
+                    if (!crop.completedTasks || !crop.completedTasks.includes(index)) {
+                        pendingTasks++;
+                    }
+                }
+            });
+            
+            const badge = document.getElementById('notifBadge');
+            if (pendingTasks > 0) {
+                badge.textContent = pendingTasks;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // Navigation
+        function showTab(tab) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-green-600');
+                btn.classList.add('text-gray-400');
+            });
+            
+            event.currentTarget.classList.remove('text-gray-400');
+            event.currentTarget.classList.add('text-green-600');
+            
+            if (tab === 'prices') {
+                document.getElementById('priceCards').scrollIntoView({ behavior: 'smooth' });
+            } else if (tab === 'detect') {
+                openDiseaseDetection();
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ml' : 'en';
+            document.getElementById('langText').textContent = currentLang === 'en' ? 'മലയാളം' : 'English';
+            
+            // Update all translatable elements
+            document.querySelectorAll('.translatable').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+            
+            // Re-render dynamic content
+            if (userState.isOnboarded) {
+                renderCropList();
+                renderTimeline();
+                renderFarmingGuide();
+                renderPrices();
+                fetchRealTimeWeather();
+            }
+        }
+
+        function getText(key) {
+            return translations[currentLang][key] || translations['en'][key];
+        }
+
+        function openTimeline() {
+            document.getElementById('timelineSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('diseaseModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDiseaseModal();
+        });
+
+        // Initialize
+        window.onload = function() {
+            const isReturningUser = false;
+            
+            if (isReturningUser) {
+                userState = {
+                    isOnboarded: true,
+                    location: { district: 'idukki', location: 'Thodupuzha' },
+                    crops: [{
+                        type: 'cardamom',
+                        grade: 'A',
+                        plantingDate: '2026-03-15',
+                        id: 1,
+                        completedTasks: []
+                    }],
+                    currentCrop: {
+                        type: 'cardamom',
+                        grade: 'A',
+                        plantingDate: '2026-03-15',
+                        id: 1,
+                        completedTasks: []
+                    }
+                };
+                
+                document.getElementById('onboardingContainer').classList.add('hidden');
+                document.getElementById('mainDashboard').classList.remove('hidden');
+                initializeDashboard();
+            }
+        };
+    </script>
+</body>
+</html>

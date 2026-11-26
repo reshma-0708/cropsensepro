@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Crops - CropSense Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+        
+        .malayalam {
+            font-family: 'Noto Sans Malayalam', sans-serif;
+        }
+        
+        /* Language toggle */
+        .lang-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lang-btn.active {
+            background: #16a34a;
+            color: white;
+            border-color: #16a34a;
+        }
+        
+        /* Crop cards */
+        .crop-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 2px solid #e5e7eb;
+            position: relative;
+        }
+        
+        .crop-card:hover {
+            border-color: #16a34a;
+            box-shadow: 0 10px 30px rgba(22, 163, 74, 0.1);
+        }
+        
+        .crop-card.available {
+            border-color: #16a34a;
+        }
+        
+        .crop-card.coming-soon {
+            opacity: 0.85;
+            background: #fafafa;
+        }
+        
+        /* Status badges */
+        .status-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+        
+        .status-available {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .status-soon {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .status-planned {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        
+        /* Feature list */
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 6px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #4b5563;
+        }
+        
+        .feature-list li i {
+            color: #16a34a;
+            width: 16px;
+        }
+        
+        .feature-list li.disabled {
+            color: #9ca3af;
+        }
+        
+        .feature-list li.disabled i {
+            color: #d1d5db;
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #16a34a;
+            border-radius: 3px;
+        }
+        
+        /* Category tabs */
+        .category-tab {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e5e7eb;
+            background: white;
+            white-space: nowrap;
+        }
+        
+        .category-tab:hover {
+            border-color: #16a34a;
+            color: #16a34a;
+        }
+        
+        .category-tab.active {
+            background: #16a34a;
+            color: white;
+            border-color: #16a34a;
+        }
+        
+        /* Search box */
+        .search-box {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 16px 24px 16px 50px;
+            border: 2px solid #e5e7eb;
+            border-radius: 50px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #16a34a;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+        
+        /* Crop image */
+        .crop-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        /* Pulse animation */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .pulse-live {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Hide/show */
+        .hidden-crop {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+<nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+        <!-- LEFT: Logo -->
+        <div class="flex items-center gap-2">
+            <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white text-xl">
+                <i class="fas fa-leaf text-lg"></i>
+            </div>
+            <span class="text-xl font-bold text-gray-900">
+                CropSense <span class="text-green-600">Pro</span>
+            </span>
+        </div>
+
+        <!-- CENTER: Navigation Links -->
+        <div class="hidden md:flex items-center gap-8">
+            <a href="new.html" id="nav-home" class="text-gray-700 hover:text-green-600 font-medium transition">Home</a>
+            <a href="about.html" id="nav-about" class="text-gray-700 hover:text-green-600 font-medium transition">About</a>
+            <a href="crops.html" id="nav-crops" class="text-gray-700 hover:text-green-600 font-medium transition">Crops</a>
+            <a href="#features" id="nav-features" class="text-gray-700 hover:text-green-600 font-medium transition">Features</a>
+            <a href="contact.html" id="nav-contact" class="text-gray-700 hover:text-green-600 font-medium transition">Contact</a>
+        </div>
+
+        <!-- RIGHT: Buttons -->
+        <div class="flex items-center gap-4">
+            <button class="lang-btn active text-sm" onclick="changeLang('en')" id="btn-en">English</button>
+            <button class="lang-btn text-sm malayalam" onclick="changeLang('ml')" id="btn-ml">മലയാളം</button>
+
+            <button class="px-4 py-2 border border-green-600 text-green-600 rounded-full font-semibold hover:bg-green-50 transition" id="login-btn">
+                Log In
+            </button>
+
+            <button class="px-5 py-2 bg-green-600 text-white rounded-full font-semibold hover:bg-green-700 transition" id="get-started-btn">
+                Get Started
+            </button>
+        </div>
+
+    </div>
+</nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-b from-green-50 to-white py-12 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="inline-flex items-center gap-2 bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-semibold mb-6">
+                <span class="w-2 h-2 bg-green-600 rounded-full pulse-live"></span>
+                <span id="live-text">Live Now</span>
+            </div>
+            
+            <h1 class="text-3xl md:text-5xl font-bold text-gray-900 mb-6" id="page-title">
+                Find Assistance For Your <span class="text-green-600">Crops</span>
+            </h1>
+            
+            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto" id="page-subtitle">
+                Check which crops currently have full smart farming support, and see what's coming next.
+            </p>
+            
+            <!-- Search -->
+            <div class="search-box mb-8">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search crops..." id="cropSearch" onkeyup="searchCrops()">
+            </div>
+            
+            <!-- Category Filter -->
+            <div class="flex flex-wrap justify-center gap-3 mb-8">
+                <button class="category-tab active" onclick="filterCrops('all')" id="tab-all">All Crops</button>
+                <button class="category-tab" onclick="filterCrops('available')" id="tab-available">Available Now</button>
+                <button class="category-tab" onclick="filterCrops('coming')" id="tab-coming">Coming Soon</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Available Now Section -->
+    <section class="py-12 px-4 bg-white">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900" id="available-title">Available Now</h2>
+                    <p class="text-gray-600 mt-2" id="available-subtitle">Full smart farming support with real-time monitoring</p>
+                </div>
+                <div class="hidden md:block text-right">
+                    <span class="text-3xl font-bold text-green-600">1</span>
+                    <span class="text-gray-500" id="crop-counter">/ 8 crops</span>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Cardamom - Active Crop -->
+                <div class="crop-card available" data-category="spices available" data-name="cardamom">
+                    <div class="status-badge status-available">
+                        <i class="fas fa-check-circle mr-1"></i> <span class="available-badge-text">Available</span>
+                    </div>
+                    <img src="caradamom.jpg" alt="Cardamom" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-2xl">
+                                🌿
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Cardamom</h3>
+                                <p class="text-sm text-green-600 font-semibold">Elakkai (ഏലക്ക)</p>
+                            </div>
+                        </div>
+                        
+                        <p class="text-gray-600 text-sm mb-4" id="cardamom-desc">
+                            Complete cultivation guidance for cardamom with disease detection, 
+                            soil monitoring, and harvest predictions.
+                        </p>
+                        
+                        <ul class="feature-list mb-6">
+                            <li><i class="fas fa-check-circle"></i> <span class="feature-item" data-feature="1">Real-time monitoring</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span class="feature-item" data-feature="2">Disease detection</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span class="feature-item" data-feature="3">Fertilizer alerts</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span class="feature-item" data-feature="4">Harvest timing</span></li>
+                            <li><i class="fas fa-check-circle"></i> <span class="feature-item" data-feature="5">Market prices</span></li>
+                        </ul>
+                        
+                        <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                            <div class="text-sm text-gray-500">
+                                <i class="fas fa-users mr-1"></i>
+                                <span id="farmer-count">500+ farmers using</span>
+                            </div>
+                           
+                            <button class="px-6 py-2 bg-green-600 text-white rounded-full text-sm font-semibold hover:bg-green-700 transition" id="start-btn">
+    Start Now
+</button>
+
+<script>
+    document.getElementById('start-btn').addEventListener('click', function() {
+        window.location.href = 'dash1.html';
+    });
+</script>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Coming Soon Section -->
+    <section class="py-12 px-4 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900" id="coming-title">Coming Soon</h2>
+                    <p class="text-gray-600 mt-2" id="coming-subtitle">Currently in development - Get notified when ready</p>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Rice -->
+                <div class="crop-card coming-soon" data-category="cereals coming" data-name="rice">
+                    <div class="status-badge status-soon">
+                        <i class="fas fa-clock mr-1"></i> <span class="soon-badge-text">Coming Soon</span>
+                    </div>
+                    <img src="rice.jpg" alt="Rice" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Rice</h3>
+                                <p class="text-sm text-blue-600 font-semibold">Arisi (അരി)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-blue-600">75%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 75%"></div>
+                            </div>
+                        </div>
+                        
+                        <ul class="feature-list mb-4">
+                            <li><i class="fas fa-check-circle text-blue-500"></i> <span class="rice-feature-1">Water management</span></li>
+                            <li><i class="fas fa-check-circle text-blue-500"></i> <span class="rice-feature-2">Pest detection</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="rice-feature-3">Yield prediction</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="rice-feature-4">Market alerts</span></li>
+                        </ul>
+                        
+                        <button class="w-full py-3 bg-blue-100 text-blue-700 rounded-xl font-semibold hover:bg-blue-200 transition notify-btn" onclick="notifyMe('Rice')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Coconut -->
+                <div class="crop-card coming-soon" data-category="coming" data-name="coconut">
+                    <div class="status-badge status-soon">
+                        <i class="fas fa-clock mr-1"></i> <span class="soon-badge-text">Coming Soon</span>
+                    </div>
+                    <img src="coconut.jpg" alt="Coconut" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Coconut</h3>
+                                <p class="text-sm text-green-600 font-semibold">Thenga (തേങ്ങ)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-green-600">60%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 60%"></div>
+                            </div>
+                        </div>
+                        
+                        <ul class="feature-list mb-4">
+                            <li><i class="fas fa-check-circle text-green-500"></i> <span class="coconut-feature-1">Growth tracking</span></li>
+                            <li><i class="fas fa-check-circle text-green-500"></i> <span class="coconut-feature-2">Disease identification</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="coconut-feature-3">Harvest planning</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="coconut-feature-4">Copra price alerts</span></li>
+                        </ul>
+                        
+                        <button class="w-full py-3 bg-green-100 text-green-700 rounded-xl font-semibold hover:bg-green-200 transition notify-btn" onclick="notifyMe('Coconut')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pepper -->
+                <div class="crop-card coming-soon" data-category="spices coming" data-name="pepper">
+                    <div class="status-badge status-soon">
+                        <i class="fas fa-clock mr-1"></i> <span class="soon-badge-text">Coming Soon</span>
+                    </div>
+                    <img src="blackpepper.jpg" alt="Pepper" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Black Pepper</h3>
+                                <p class="text-sm text-gray-600 font-semibold">Kurumulaku (കുരുമുളക്)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-gray-600">45%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-gray-500" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        
+                        <ul class="feature-list mb-4">
+                            <li><i class="fas fa-check-circle text-gray-500"></i> <span class="pepper-feature-1">Vine monitoring</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="pepper-feature-2">Disease detection</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="pepper-feature-3">Spike analysis</span></li>
+                            <li class="disabled"><i class="fas fa-clock"></i> <span class="pepper-feature-4">Price tracking</span></li>
+                        </ul>
+                        
+                        <button class="w-full py-3 bg-gray-100 text-gray-700 rounded-xl font-semibold hover:bg-gray-200 transition notify-btn" onclick="notifyMe('Pepper')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tea -->
+                <div class="crop-card coming-soon" data-category="coming" data-name="tea">
+                    <div class="status-badge status-planned">
+                        <i class="fas fa-calendar mr-1"></i> <span class="planned-badge-text">Planned</span>
+                    </div>
+                    <img src="tea.jpg" alt="Tea" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Tea</h3>
+                                <p class="text-sm text-emerald-600 font-semibold">Chaya (ചായ)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-emerald-600">30%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-emerald-500" style="width: 30%"></div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-sm text-gray-500 mb-4 expected-text">Expected: Q3 2026</p>
+                        
+                        <button class="w-full py-3 bg-emerald-50 text-emerald-700 rounded-xl font-semibold hover:bg-emerald-100 transition notify-btn" onclick="notifyMe('Tea')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Rubber -->
+                <div class="crop-card coming-soon" data-category="coming" data-name="rubber">
+                    <div class="status-badge status-planned">
+                        <i class="fas fa-calendar mr-1"></i> <span class="planned-badge-text">Planned</span>
+                    </div>
+                    <img src="rubber.jpg" alt="Rubber" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Rubber</h3>
+                                <p class="text-sm text-slate-600 font-semibold">Rubber (റബർ)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-slate-600">20%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-slate-500" style="width: 20%"></div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-sm text-gray-500 mb-4 expected-text">Expected: Q4 2026</p>
+                        
+                        <button class="w-full py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition notify-btn" onclick="notifyMe('Rubber')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banana -->
+                <div class="crop-card coming-soon" data-category="fruits coming" data-name="banana">
+                    <div class="status-badge status-planned">
+                        <i class="fas fa-calendar mr-1"></i> <span class="planned-badge-text">Planned</span>
+                    </div>
+                    <img src="banana.jpg" alt="Banana" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Banana</h3>
+                                <p class="text-sm text-amber-600 font-semibold">Ethakka (ഏത്തക്ക)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-amber-600">15%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-amber-500" style="width: 15%"></div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-sm text-gray-500 mb-4 expected-text">Expected: Q1 2027</p>
+                        
+                        <button class="w-full py-3 bg-amber-50 text-amber-700 rounded-xl font-semibold hover:bg-amber-100 transition notify-btn" onclick="notifyMe('Banana')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Coffee -->
+                <div class="crop-card coming-soon" data-category="coming" data-name="coffee">
+                    <div class="status-badge status-planned">
+                        <i class="fas fa-calendar mr-1"></i> <span class="planned-badge-text">Planned</span>
+                    </div>
+                    <img src="cofee.jpg" alt="Coffee" class="crop-image">
+                    <div class="p-6">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">Coffee</h3>
+                                <p class="text-sm text-amber-800 font-semibold">Coffee (കാപ്പി)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-600 dev-text">Development Progress</span>
+                                <span class="font-semibold text-amber-800">10%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill bg-amber-800" style="width: 10%"></div>
+                            </div>
+                        </div>
+                        
+                        <p class="text-sm text-gray-500 mb-4 expected-text">Expected: Q2 2027</p>
+                        
+                        <button class="w-full py-3 bg-amber-50 text-amber-800 rounded-xl font-semibold hover:bg-amber-100 transition notify-btn" onclick="notifyMe('Coffee')">
+                            <i class="fas fa-bell mr-2"></i> <span class="notify-text">Notify When Ready</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Request Crop Section -->
+    <section class="py-16 px-4 bg-gradient-to-b from-green-50 to-white">
+        <div class="max-w-3xl mx-auto text-center">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center text-4xl mx-auto mb-6">
+                💡
+            </div>
+            <h2 class="text-3xl font-bold mb-4" id="request-title">Don't See Your Crop?</h2>
+            <p class="text-gray-600 mb-8" id="request-subtitle">
+                We're constantly adding new crops based on farmer requests. 
+                Tell us what you grow and we'll prioritize it.
+            </p>
+            
+            <form class="bg-white p-8 rounded-2xl shadow-lg border border-green-100" onsubmit="submitRequest(event)">
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input type="text" placeholder="Your Name" id="input-name" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none" required>
+                    <input type="tel" placeholder="Phone Number" id="input-phone" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none" required>
+                </div>
+                <div class="mb-4">
+                    <input type="text" placeholder="Crop Name (e.g., Coffee, Cashew, Mango...)" id="input-crop" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none" required>
+                </div>
+                <div class="mb-6">
+                    <textarea placeholder="Why do you need help with this crop? (Optional)" id="input-reason" rows="3" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:outline-none resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-4 bg-green-600 text-white rounded-xl font-bold text-lg hover:bg-green-700 transition" id="request-btn">
+                    Request This Crop
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-4">
+        <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center gap-2 mb-4">
+                    <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-xl">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <span class="text-xl font-bold">CropSense Pro</span>
+                </div>
+                <p class="text-gray-400 text-sm" id="footer-desc">
+                    Smart farming assistance for every farmer. 
+                    Currently serving cardamom cultivators.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4" id="footer-links-title">Quick Links</h4>
+                <ul class="space-y-2 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition" id="footer-home">Home</a></li>
+                    <li><a href="#" class="hover:text-white transition" id="footer-features">Features</a></li>
+                    <li><a href="#" class="text-green-400" id="footer-crops">Crops</a></li>
+                    <li><a href="#" class="hover:text-white transition" id="footer-about">About Us</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4" id="footer-support-title">Support</h4>
+                <ul class="space-y-2 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition" id="footer-help">Help Center</a></li>
+                    <li><a href="#" class="hover:text-white transition" id="footer-contact">Contact Us</a></li>
+                    <li><a href="#" class="hover:text-white transition" id="footer-whatsapp">WhatsApp Support</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-4" id="footer-contact-title">Contact</h4>
+                <ul class="space-y-2 text-gray-400 text-sm">
+                    <li><i class="fas fa-envelope mr-2"></i> support@cropsense.pro</li>
+                    <li><i class="fas fa-phone mr-2"></i> 1800-XXX-XXXX</li>
+                    <li><i class="fas fa-map-marker-alt mr-2"></i> Kerala, India</li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto mt-8 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+            <p id="footer-copyright">&copy; 2026 CropSense Pro. Made with ❤️ for farmers.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                // Navigation
+                navHome: "Home",
+                navAbout: "About",
+                navCrops: "Crops",
+                navFeatures: "Features",
+                navContact: "Contact",
+                loginBtn: "Log In",
+                getStartedBtn: "Get Started",
+                
+                // Hero
+                liveText: "Live Now",
+                pageTitle: "Find Assistance For Your Crops",
+                pageSubtitle: "Check which crops currently have full smart farming support, and see what's coming next.",
+                searchPlaceholder: "Search crops...",
+                
+                // Tabs
+                tabAll: "All Crops",
+                tabAvailable: "Available Now",
+                tabComing: "Coming Soon",
+                
+                // Available Section
+                availableTitle: "Available Now",
+                availableSubtitle: "Full smart farming support with real-time monitoring",
+                cropCounter: "/ 8 crops",
+                availableBadge: "Available",
+                
+                // Cardamom Card
+                cardamomDesc: "Complete cultivation guidance for cardamom with disease detection, soil monitoring, and harvest predictions.",
+                feature1: "Real-time monitoring",
+                feature2: "Disease detection",
+                feature3: "Fertilizer alerts",
+                feature4: "Harvest timing",
+                feature5: "Market prices",
+                farmerCount: "500+ farmers using",
+                startBtn: "Start Now",
+                
+                // Coming Soon Section
+                comingTitle: "Coming Soon",
+                comingSubtitle: "Currently in development - Get notified when ready",
+                soonBadge: "Coming Soon",
+                plannedBadge: "Planned",
+                devText: "Development Progress",
+                notifyText: "Notify When Ready",
+                
+                // Rice Features
+                riceFeature1: "Water management",
+                riceFeature2: "Pest detection",
+                riceFeature3: "Yield prediction",
+                riceFeature4: "Market alerts",
+                
+                // Coconut Features
+                coconutFeature1: "Growth tracking",
+                coconutFeature2: "Disease identification",
+                coconutFeature3: "Harvest planning",
+                coconutFeature4: "Copra price alerts",
+                
+                // Pepper Features
+                pepperFeature1: "Vine monitoring",
+                pepperFeature2: "Disease detection",
+                pepperFeature3: "Spike analysis",
+                pepperFeature4: "Price tracking",
+                
+                // Expected dates
+                teaExpected: "Expected: Q3 2026",
+                rubberExpected: "Expected: Q4 2026",
+                bananaExpected: "Expected: Q1 2027",
+                coffeeExpected: "Expected: Q2 2027",
+                
+                // Request Section
+                requestTitle: "Don't See Your Crop?",
+                requestSubtitle: "We're constantly adding new crops based on farmer requests. Tell us what you grow and we'll prioritize it.",
+                inputName: "Your Name",
+                inputPhone: "Phone Number",
+                inputCrop: "Crop Name (e.g., Coffee, Cashew, Mango...)",
+                inputReason: "Why do you need help with this crop? (Optional)",
+                requestBtn: "Request This Crop",
+                
+                // Footer
+                footerDesc: "Smart farming assistance for every farmer. Currently serving cardamom cultivators.",
+                footerLinksTitle: "Quick Links",
+                footerHome: "Home",
+                footerFeatures: "Features",
+                footerCrops: "Crops",
+                footerAbout: "About Us",
+                footerSupportTitle: "Support",
+                footerHelp: "Help Center",
+                footerContact: "Contact Us",
+                footerWhatsapp: "WhatsApp Support",
+                footerContactTitle: "Contact",
+                footerCopyright: "© 2026 CropSense Pro. Made with ❤️ for farmers."
+            },
+            ml: {
+                // Navigation
+                navHome: "ഹോം",
+                navAbout: "ഞങ്ങളെക്കുറിച്ച്",
+                navCrops: "വിളകൾ",
+                navFeatures: "സവിശേഷതകൾ",
+                navContact: "ബന്ധപ്പെടുക",
+                loginBtn: "ലോഗിൻ",
+                getStartedBtn: "ആരംഭിക്കുക",
+                
+                // Hero
+                liveText: "ലൈവ് ആയി പ്രവർത്തിക്കുന്നു",
+                pageTitle: "നിങ്ങളുടെ വിളകൾക്ക് സഹായം കണ്ടെത്തുക",
+                pageSubtitle: "എന്തെല്ലാം വിളകൾക്ക് ഇപ്പോൾ സ്മാർട്ട് കൃഷി പിന്തുണ ലഭ്യമാണെന്ന് പരിശോധിക്കുക, എന്താണ് വരുന്നതെന്ന് കാണുക.",
+                searchPlaceholder: "വിളകൾ തിരയുക...",
+                
+                // Tabs
+                tabAll: "എല്ലാ വിളകൾ",
+                tabAvailable: "ഇപ്പോൾ ലഭ്യം",
+                tabComing: "ഉടൻ വരുന്നു",
+                
+                // Available Section
+                availableTitle: "ഇപ്പോൾ ലഭ്യം",
+                availableSubtitle: "റിയൽ-ടൈം മോണിറ്ററിംഗുമായി പൂർണ്ണ സ്മാർട്ട് കൃഷി പിന്തുണ",
+                cropCounter: "/ 8 വിളകൾ",
+                availableBadge: "ലഭ്യം",
+                
+                // Cardamom Card
+                cardamomDesc: "രോഗ കണ്ടെത്തൽ, മണ്ണ് നിരീക്ഷണം, വിളവെടുപ്പ് പ്രവചനങ്ങൾ എന്നിവയുള്ള ഏലക്കയുടെ പൂർണ്ണ കൃഷി മാർഗ്ഗനിർദ്ദേശം.",
+                feature1: "റിയൽ-ടൈം മോണിറ്ററിംഗ്",
+                feature2: "രോഗ കണ്ടെത്തൽ",
+                feature3: "വള അലേർട്ടുകൾ",
+                feature4: "വിളവെടുപ്പ് സമയം",
+                feature5: "മാർക്കറ്റ് വിലകൾ",
+                farmerCount: "500+ കർഷകർ ഉപയോഗിക്കുന്നു",
+                startBtn: "ആരംഭിക്കുക",
+                
+                // Coming Soon Section
+                comingTitle: "ഉടൻ വരുന്നു",
+                comingSubtitle: "വികസനത്തിലാണ് - തയ്യാറായാൽ അറിയിപ്പ് ലഭിക്കും",
+                soonBadge: "ഉടൻ വരുന്നു",
+                plannedBadge: "ആസൂത്രണം ചെയ്തത്",
+                devText: "വികസന പുരോഗതി",
+                notifyText: "തയ്യാറായാൽ അറിയിക്കുക",
+                
+                // Rice Features
+                riceFeature1: "ജല മാനേജ്മെന്റ്",
+                riceFeature2: "കീട കണ്ടെത്തൽ",
+                riceFeature3: "വിളവ് പ്രവചനം",
+                riceFeature4: "മാർക്കറ്റ് അലേർട്ടുകൾ",
+                
+                // Coconut Features
+                coconutFeature1: "വളർച്ച ട്രാക്കിംഗ്",
+                coconutFeature2: "രോഗ തിരിച്ചറിയൽ",
+                coconutFeature3: "വിളവെടുപ്പ് പ്ലാനിംഗ്",
+                coconutFeature4: "കൊപ്ര വില അലേർട്ടുകൾ",
+                
+                // Pepper Features
+                pepperFeature1: "വള്ളി നിരീക്ഷണം",
+                pepperFeature2: "രോഗ കണ്ടെത്തൽ",
+                pepperFeature3: "സ്പൈക്ക് വിശകലനം",
+                pepperFeature4: "വില ട്രാക്കിംഗ്",
+                
+                // Expected dates
+                teaExpected: "പ്രതീക്ഷിക്കുന്നത്: Q3 2026",
+                rubberExpected: "പ്രതീക്ഷിക്കുന്നത്: Q4 2026",
+                bananaExpected: "പ്രതീക്ഷിക്കുന്നത്: Q1 2027",
+                coffeeExpected: "പ്രതീക്ഷിക്കുന്നത്: Q2 2027",
+                
+                // Request Section
+                requestTitle: "നിങ്ങളുടെ വിള കാണുന്നില്ലേ?",
+                requestSubtitle: "കർഷകരുടെ അഭ്യർത്ഥനകളുടെ അടിസ്ഥാനത്തിൽ ഞങ്ങൾ നിരന്തരം പുതിയ വിളകൾ ചേർക്കുന്നു. നിങ്ങൾ എന്താണ് വളർത്തുന്നതെന്ന് ഞങ്ങളോട് പറയുക, ഞങ്ങൾ അത് മുൻഗണന നൽകും.",
+                inputName: "നിങ്ങളുടെ പേര്",
+                inputPhone: "ഫോൺ നമ്പർ",
+                inputCrop: "വിളയുടെ പേര് (ഉദാ: കാപ്പി, കശുവണ്ടി, മാങ്ങ...)",
+                inputReason: "ഈ വിളയിൽ സഹായം എന്തിനാണ്? (ഓപ്ഷണൽ)",
+                requestBtn: "ഈ വിള അഭ്യർത്ഥിക്കുക",
+                
+                // Footer
+                footerDesc: "എല്ലാ കർഷകർക്കുമായുള്ള സ്മാർട്ട് കൃഷി സഹായം. നിലവിൽ ഏലക്ക കർഷകർക്ക് സേവനം നൽകുന്നു.",
+                footerLinksTitle: "ക്വിക്ക് ലിങ്കുകൾ",
+                footerHome: "ഹോം",
+                footerFeatures: "സവിശേഷതകൾ",
+                footerCrops: "വിളകൾ",
+                footerAbout: "ഞങ്ങളെക്കുറിച്ച്",
+                footerSupportTitle: "പിന്തുണ",
+                footerHelp: "ഹെൽപ്പ് സെന്റർ",
+                footerContact: "ഞങ്ങളെ ബന്ധപ്പെടുക",
+                footerWhatsapp: "വാട്ട്‌സ്ആപ്പ് പിന്തുണ",
+                footerContactTitle: "ബന്ധപ്പെടുക",
+                footerCopyright: "© 2026 CropSense Pro. കർഷകർക്കായി ❤️ ഉടൻ നിർമ്മിച്ചത്."
+            }
+        };
+
+        let currentLang = 'en';
+        let notifications = [];
+
+        function changeLang(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Update active button state
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-ml').classList.toggle('active', lang === 'ml');
+            
+            // Navigation
+            document.getElementById('nav-home').textContent = t.navHome;
+            document.getElementById('nav-about').textContent = t.navAbout;
+            document.getElementById('nav-crops').textContent = t.navCrops;
+            document.getElementById('nav-features').textContent = t.navFeatures;
+            document.getElementById('nav-contact').textContent = t.navContact;
+            document.getElementById('login-btn').textContent = t.loginBtn;
+            document.getElementById('get-started-btn').textContent = t.getStartedBtn;
+            
+            // Hero Section
+            document.getElementById('live-text').textContent = t.liveText;
+            document.getElementById('page-title').innerHTML = lang === 'ml' ? 
+                'നിങ്ങളുടെ <span class="text-green-600">വിളകൾക്ക്</span> സഹായം കണ്ടെത്തുക' : 
+                'Find Assistance For Your <span class="text-green-600">Crops</span>';
+            document.getElementById('page-subtitle').textContent = t.pageSubtitle;
+            document.getElementById('cropSearch').placeholder = t.searchPlaceholder;
+            
+            // Tabs
+            document.getElementById('tab-all').textContent = t.tabAll;
+            document.getElementById('tab-available').textContent = t.tabAvailable;
+            document.getElementById('tab-coming').textContent = t.tabComing;
+            
+            // Available Section
+            document.getElementById('available-title').textContent = t.availableTitle;
+            document.getElementById('available-subtitle').textContent = t.availableSubtitle;
+            document.getElementById('crop-counter').textContent = t.cropCounter;
+            
+            // Cardamom Card
+            document.querySelectorAll('.available-badge-text').forEach(el => el.textContent = t.availableBadge);
+            document.getElementById('cardamom-desc').textContent = t.cardamomDesc;
+            document.querySelectorAll('.feature-item[data-feature="1"]').forEach(el => el.textContent = t.feature1);
+            document.querySelectorAll('.feature-item[data-feature="2"]').forEach(el => el.textContent = t.feature2);
+            document.querySelectorAll('.feature-item[data-feature="3"]').forEach(el => el.textContent = t.feature3);
+            document.querySelectorAll('.feature-item[data-feature="4"]').forEach(el => el.textContent = t.feature4);
+            document.querySelectorAll('.feature-item[data-feature="5"]').forEach(el => el.textContent = t.feature5);
+            document.getElementById('farmer-count').textContent = t.farmerCount;
+            document.getElementById('start-btn').textContent = t.startBtn;
+            
+            // Coming Soon Section
+            document.getElementById('coming-title').textContent = t.comingTitle;
+            document.getElementById('coming-subtitle').textContent = t.comingSubtitle;
+            document.querySelectorAll('.soon-badge-text').forEach(el => el.textContent = t.soonBadge);
+            document.querySelectorAll('.planned-badge-text').forEach(el => el.textContent = t.plannedBadge);
+            document.querySelectorAll('.dev-text').forEach(el => el.textContent = t.devText);
+            document.querySelectorAll('.notify-text').forEach(el => {
+                if (!el.closest('button').disabled) {
+                    el.textContent = t.notifyText;
+                }
+            });
+            
+            // Rice Features
+            document.querySelectorAll('.rice-feature-1').forEach(el => el.textContent = t.riceFeature1);
+            document.querySelectorAll('.rice-feature-2').forEach(el => el.textContent = t.riceFeature2);
+            document.querySelectorAll('.rice-feature-3').forEach(el => el.textContent = t.riceFeature3);
+            document.querySelectorAll('.rice-feature-4').forEach(el => el.textContent = t.riceFeature4);
+            
+            // Coconut Features
+            document.querySelectorAll('.coconut-feature-1').forEach(el => el.textContent = t.coconutFeature1);
+            document.querySelectorAll('.coconut-feature-2').forEach(el => el.textContent = t.coconutFeature2);
+            document.querySelectorAll('.coconut-feature-3').forEach(el => el.textContent = t.coconutFeature3);
+            document.querySelectorAll('.coconut-feature-4').forEach(el => el.textContent = t.coconutFeature4);
+            
+            // Pepper Features
+            document.querySelectorAll('.pepper-feature-1').forEach(el => el.textContent = t.pepperFeature1);
+            document.querySelectorAll('.pepper-feature-2').forEach(el => el.textContent = t.pepperFeature2);
+            document.querySelectorAll('.pepper-feature-3').forEach(el => el.textContent = t.pepperFeature3);
+            document.querySelectorAll('.pepper-feature-4').forEach(el => el.textContent = t.pepperFeature4);
+            
+            // Expected dates (update specific cards)
+            const cards = document.querySelectorAll('.crop-card');
+            cards.forEach(card => {
+                const cropName = card.getAttribute('data-name');
+                const expectedEl = card.querySelector('.expected-text');
+                if (expectedEl) {
+                    if (cropName === 'tea') expectedEl.textContent = t.teaExpected;
+                    if (cropName === 'rubber') expectedEl.textContent = t.rubberExpected;
+                    if (cropName === 'banana') expectedEl.textContent = t.bananaExpected;
+                    if (cropName === 'coffee') expectedEl.textContent = t.coffeeExpected;
+                }
+            });
+            
+            // Request Section
+            document.getElementById('request-title').textContent = t.requestTitle;
+            document.getElementById('request-subtitle').textContent = t.requestSubtitle;
+            document.getElementById('input-name').placeholder = t.inputName;
+            document.getElementById('input-phone').placeholder = t.inputPhone;
+            document.getElementById('input-crop').placeholder = t.inputCrop;
+            document.getElementById('input-reason').placeholder = t.inputReason;
+            document.getElementById('request-btn').textContent = t.requestBtn;
+            
+            // Footer
+            document.getElementById('footer-desc').textContent = t.footerDesc;
+            document.getElementById('footer-links-title').textContent = t.footerLinksTitle;
+            document.getElementById('footer-home').textContent = t.footerHome;
+            document.getElementById('footer-features').textContent = t.footerFeatures;
+            document.getElementById('footer-crops').textContent = t.footerCrops;
+            document.getElementById('footer-about').textContent = t.footerAbout;
+            document.getElementById('footer-support-title').textContent = t.footerSupportTitle;
+            document.getElementById('footer-help').textContent = t.footerHelp;
+            document.getElementById('footer-contact').textContent = t.footerContact;
+            document.getElementById('footer-whatsapp').textContent = t.footerWhatsapp;
+            document.getElementById('footer-contact-title').textContent = t.footerContactTitle;
+            document.getElementById('footer-copyright').textContent = t.footerCopyright;
+        }
+
+        function filterCrops(category) {
+            // Update active tab
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter cards
+            const cards = document.querySelectorAll('.crop-card');
+            cards.forEach(card => {
+                const categories = card.getAttribute('data-category').split(' ');
+                if (category === 'all' || categories.includes(category)) {
+                    card.classList.remove('hidden-crop');
+                } else {
+                    card.classList.add('hidden-crop');
+                }
+            });
+        }
+
+        function searchCrops() {
+            const searchTerm = document.getElementById('cropSearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.crop-card');
+            
+            cards.forEach(card => {
+                const cropName = card.getAttribute('data-name').toLowerCase();
+                const cropTitle = card.querySelector('h3').textContent.toLowerCase();
+                
+                if (cropName.includes(searchTerm) || cropTitle.includes(searchTerm)) {
+                    card.classList.remove('hidden-crop');
+                } else {
+                    card.classList.add('hidden-crop');
+                }
+            });
+        }
+
+        function notifyMe(cropName) {
+            notifications.push(cropName);
+            const message = currentLang === 'ml' ? 
+                `ഞങ്ങൾ ${cropName} തയ്യാറാകുമ്പോൾ അറിയിക്കും!` : 
+                `We'll notify you when ${cropName} is ready!`;
+            alert(message);
+            
+            // Update button
+            const btn = event.target.closest('.notify-btn');
+            btn.innerHTML = currentLang === 'ml' ? 
+                '<i class="fas fa-check mr-2"></i> അറിയിപ്പ് സജ്ജമാണ്' : 
+                '<i class="fas fa-check mr-2"></i> Notification Set';
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+        }
+
+        function submitRequest(event) {
+            event.preventDefault();
+            const message = currentLang === 'ml' ? 
+                'നന്ദി! ഞങ്ങൾ നിങ്ങളെ 48 മണിക്കൂറിനുള്ളിൽ ബന്ധപ്പെടും.' : 
+                'Thank you! We will contact you within 48 hours.';
+            alert(message);
+            event.target.reset();
+        }
+    </script>
+</body>
+</html>

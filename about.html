@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - CropSense Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+            background: #ffffff;
+            color: #1a1a1a;
+            overflow-x: hidden;
+        }
+        
+        .malayalam {
+            font-family: 'Noto Sans Malayalam', sans-serif;
+        }
+        
+        /* Organic blob shapes */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            z-index: 0;
+        }
+        
+        .blob-green {
+            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        }
+        
+        .blob-yellow {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+        }
+        
+        .blob-blue {
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        }
+        
+        /* Language toggle */
+        .lang-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid #e5e7eb;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .lang-btn.active {
+            background: #16a34a;
+            color: white;
+            border-color: #16a34a;
+        }
+        
+        /* Hero section with large typography */
+        .hero-title {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        
+        .hero-subtitle {
+            font-size: clamp(1.2rem, 2.5vw, 1.5rem);
+            line-height: 1.6;
+            color: #4b5563;
+            max-width: 600px;
+        }
+        
+        /* Large circular image */
+        .hero-image-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 8px solid #f0fdf4;
+            box-shadow: 0 25px 50px -12px rgba(22, 163, 74, 0.25);
+        }
+        
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Floating elements */
+        .float-card {
+            position: absolute;
+            background: white;
+            padding: 16px 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Section styling */
+        .section-tag {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #f0fdf4;
+            color: #15803d;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Team cards with organic shapes */
+        .team-card {
+            position: relative;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px -15px rgba(0,0,0,0.15);
+        }
+        
+        .team-image-wrapper {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+        }
+        
+        .team-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+        
+        .team-card:hover .team-image {
+            transform: scale(1.1);
+        }
+        
+        .team-shape {
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: white;
+            clip-path: ellipse(60% 100% at 50% 100%);
+        }
+        
+        /* Stats with large numbers */
+        .stat-number {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            color: #16a34a;
+            line-height: 1;
+        }
+        
+        /* Values cards */
+        .value-card {
+            background: white;
+            border: 2px solid #f3f4f6;
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .value-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .value-card:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .value-card:hover {
+            border-color: #16a34a;
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(22, 163, 74, 0.1);
+        }
+        
+        .value-icon {
+            width: 70px;
+            height: 70px;
+            background: #f0fdf4;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #16a34a;
+            margin-bottom: 24px;
+        }
+        
+        /* Timeline journey */
+        .journey-line {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, #16a34a, #22c55e);
+        }
+        
+        .journey-dot {
+            width: 20px;
+            height: 20px;
+            background: #16a34a;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 0 0 4px #dcfce7;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        /* CTA section */
+        .cta-section {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            border-radius: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-pattern {
+            position: absolute;
+            inset: 0;
+            opacity: 0.1;
+            background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+        
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* Button styles */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 32px;
+            background: #16a34a;
+            color: white;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(22, 163, 74, 0.3);
+        }
+        
+        .btn-white {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 32px;
+            background: white;
+            color: #16a34a;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-white:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .float-card {
+                display: none;
+            }
+            
+            .journey-line {
+                left: 20px;
+            }
+            
+            .journey-dot {
+                left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center text-white text-xl">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <span class="text-2xl font-bold text-gray-900 tracking-tight">CropSense <span class="text-green-600">Pro</span></span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="new.html" class="nav-home text-gray-600 hover:text-green-600 transition font-medium">Home</a>
+                    <a href="crops.html" class="nav-crops text-gray-600 hover:text-green-600 transition font-medium">Crops</a>
+                    <a href="#" class="nav-about text-green-600 font-semibold">About Us</a>
+                    <a href="contact.html" class="nav-contact text-gray-600 hover:text-green-600 transition font-medium">Contact</a>
+                </div>
+                
+                <div class="flex gap-2">
+                    <button class="lang-btn active" onclick="changeLang('en')" id="btn-en">English</button>
+                    <button class="lang-btn malayalam" onclick="changeLang('ml')" id="btn-ml">മലയാളം</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen pt-32 pb-20 px-4 overflow-hidden">
+        <div class="blob blob-green w-96 h-96 top-20 -left-20"></div>
+        <div class="blob blob-yellow w-80 h-80 bottom-20 right-0"></div>
+        
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Left Content -->
+                <div class="order-2 lg:order-1">
+                    <div class="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full text-sm font-bold mb-6 tracking-wide">
+                        <i class="fas fa-seedling mr-2"></i>
+                        <span class="est-text">EST. 2026 BY STUDENTS FOR FARMERS</span>
+                    </div>
+                    
+                    <h1 class="hero-title text-gray-900 mb-6 hero-title-text">
+                        Growing <span class="text-green-600">Tomorrow's</span> Harvest Today
+                    </h1>
+                    
+                    <p class="hero-subtitle mb-8 hero-desc">
+                        We are a team of four engineering students from Mar Baselios Christian College who believe that every farmer deserves access to smart technology, regardless of their education or resources.
+                    </p>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#mission" class="btn-primary">
+                            <span class="discover-text">Discover Our Story</span>
+                            <i class="fas fa-arrow-down"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Right Image -->
+                <div class="order-1 lg:order-2 relative flex justify-center">
+                    <div class="hero-image-container">
+                        <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800&h=800&fit=crop" alt="Farmer in field" class="hero-image">
+                    </div>
+                    
+                    <!-- Floating cards -->
+                    <div class="float-card top-10 -left-4" style="animation-delay: 0s;">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">500+</div>
+                            <div class="text-xs text-gray-500 farmers-helped-text">Farmers Helped</div>
+                        </div>
+                    </div>
+                    
+                    <div class="float-card bottom-20 -right-4" style="animation-delay: 1s;">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-gray-900">4.9/5</div>
+                            <div class="text-xs text-gray-500 rating-text">User Rating</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mission Section -->
+    <section id="mission" class="py-24 px-4 bg-gray-50 relative overflow-hidden">
+        <div class="blob blob-blue w-96 h-96 -top-20 -right-20 opacity-40"></div>
+        
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-4 mt-12">
+                            <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?w=400&h=500&fit=crop" alt="Farmer smiling" class="rounded-2xl shadow-lg w-full h-64 object-cover">
+                            <img src="https://images.unsplash.com/photo-1595855759920-86582396756a?w=400&h=300&fit=crop" alt="Crops" class="rounded-2xl shadow-lg w-full h-48 object-cover">
+                        </div>
+                        <div class="space-y-4">
+                            <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&h=300&fit=crop" alt="Technology" class="rounded-2xl shadow-lg w-full h-48 object-cover">
+                            <img src="https://images.unsplash.com/photo-1589923188651-268a9765e432?w=400&h=500&fit=crop" alt="Cardamom" class="rounded-2xl shadow-lg w-full h-64 object-cover">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <span class="section-tag mission-tag">Our Mission</span>
+                    <h2 class="section-title mission-title">
+                        Technology Should Work <span class="text-green-600">For Every Farmer</span>
+                    </h2>
+                    <p class="text-lg text-gray-600 mb-6 mission-desc-1">
+                        We started CropSense Pro because we saw a gap. Big farms have access to expensive technology, but small farmers—who grow most of our food—are left behind.
+                    </p>
+                    <p class="text-lg text-gray-600 mb-8 mission-desc-2">
+                        Our mission is simple: make smart farming accessible to everyone. No complex setups. No expensive equipment. Just a smartphone and simple advice that works.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 flex-shrink-0 mt-1">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 simple-tech-title">Simple Technology</h4>
+                                <p class="text-gray-600 simple-tech-desc">Works on any smartphone, even basic models. No internet? No problem.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 flex-shrink-0 mt-1">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 local-lang-title">Local Language</h4>
+                                <p class="text-gray-600 local-lang-desc">Full support in Malayalam and English. Speak to us in your language.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 flex-shrink-0 mt-1">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-gray-900 affordable-title">Affordable</h4>
+                                <p class="text-gray-600 affordable-desc">Free basic features. Premium costs less than a cup of tea per day.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Values Section -->
+    <section class="py-24 px-4 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="section-tag values-tag">Our Values</span>
+                <h2 class="section-title values-title">What Drives Us Every Day</h2>
+                <p class="text-lg text-gray-600 values-subtitle">These principles guide everything we build and every farmer we help.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 value-1-title">Farmer First</h3>
+                    <p class="text-gray-600 value-1-desc">Every feature we build starts with one question: Will this help a farmer earn more or worry less?</p>
+                </div>
+                
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 value-2-title">Simple Innovation</h3>
+                    <p class="text-gray-600 value-2-desc">Complex technology made simple. If a farmer with a 5th-grade education can't use it, we redesign it.</p>
+                </div>
+                
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 value-3-title">Trust & Transparency</h3>
+                    <p class="text-gray-600 value-3-desc">No hidden fees. No confusing terms. We explain everything in plain language you can understand.</p>
+                </div>
+                
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 value-4-title">Sustainable Growth</h3>
+                    <p class="text-gray-600 value-4-desc">Helping farmers grow more with less water, less chemicals, and less waste. Good for the earth, good for the wallet.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Journey Section -->
+    <section class="py-24 px-4 bg-white relative">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="section-tag journey-tag">Our Journey</span>
+                <h2 class="section-title journey-title">From Classroom to Farm Field</h2>
+            </div>
+            
+            <div class="relative">
+                <div class="journey-line hidden md:block"></div>
+                
+                <div class="space-y-12">
+                    <div class="relative flex flex-col md:flex-row items-center gap-8">
+                        <div class="hidden md:block w-1/2 text-right pr-12">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-1-title">The Idea</h3>
+                            <p class="text-gray-600 journey-1-desc">We visited a cardamom farm in Idukki and saw farmers struggling with disease detection. They needed help, and we had skills.</p>
+                        </div>
+                        <div class="journey-dot hidden md:block" style="top: 20px;"></div>
+                        <div class="md:w-1/2 md:pl-12 bg-gray-50 p-6 rounded-2xl md:bg-transparent md:p-0">
+                            <span class="text-green-600 font-bold text-sm mb-2 block md:hidden journey-1-date">December 2025</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-1-title md:hidden">The Idea</h3>
+                            <p class="text-gray-600 journey-1-desc md:hidden">We visited a cardamom farm in Idukki and saw farmers struggling with disease detection.</p>
+                            <span class="text-green-600 font-bold text-sm hidden md:block journey-1-date">December 2025</span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative flex flex-col md:flex-row items-center gap-8">
+                        <div class="md:w-1/2 md:text-right md:pr-12 bg-gray-50 p-6 rounded-2xl md:bg-transparent md:p-0 order-2 md:order-1">
+                            <span class="text-green-600 font-bold text-sm mb-2 block md:hidden journey-2-date">January 2026</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-2-title md:hidden">Research & Planning</h3>
+                            <p class="text-gray-600 journey-2-desc md:hidden">Spoke to 50+ farmers. Learned that simplicity matters more than features.</p>
+                            <span class="text-green-600 font-bold text-sm hidden md:block journey-2-date">January 2026</span>
+                        </div>
+                        <div class="journey-dot hidden md:block" style="top: 20px;"></div>
+                        <div class="hidden md:block w-1/2 pl-12 order-1 md:order-2">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-2-title">Research & Planning</h3>
+                            <p class="text-gray-600 journey-2-desc">Spoke to 50+ farmers across Kerala. Learned that simplicity matters more than fancy features.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="relative flex flex-col md:flex-row items-center gap-8">
+                        <div class="hidden md:block w-1/2 text-right pr-12">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-3-title">Building CropSense</h3>
+                            <p class="text-gray-600 journey-3-desc">Months of coding, testing, and refining. Our guide Dr. Ushus Maria Joseph helped us stay focused on farmer needs.</p>
+                        </div>
+                        <div class="journey-dot hidden md:block" style="top: 20px;"></div>
+                        <div class="md:w-1/2 md:pl-12 bg-gray-50 p-6 rounded-2xl md:bg-transparent md:p-0">
+                            <span class="text-green-600 font-bold text-sm mb-2 block md:hidden journey-3-date">February-March 2026</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-3-title md:hidden">Building CropSense</h3>
+                            <p class="text-gray-600 journey-3-desc md:hidden">Months of coding, testing, and refining with guidance from Dr. Ushus Maria Joseph.</p>
+                            <span class="text-green-600 font-bold text-sm hidden md:block journey-3-date">February-March 2026</span>
+                        </div>
+                    </div>
+                    
+                    <div class="relative flex flex-col md:flex-row items-center gap-8">
+                        <div class="md:w-1/2 md:text-right md:pr-12 bg-green-50 p-6 rounded-2xl md:bg-transparent md:p-0 order-2 md:order-1 border-2 border-green-200 md:border-0">
+                            <span class="text-green-600 font-bold text-sm mb-2 block md:hidden journey-4-date">Today</span>
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-4-title md:hidden">Launch & Beyond</h3>
+                            <p class="text-gray-600 journey-4-desc md:hidden">CropSense Pro is live, helping farmers. But this is just the beginning.</p>
+                            <span class="text-green-600 font-bold text-sm hidden md:block journey-4-date">Today</span>
+                        </div>
+                        <div class="journey-dot hidden md:block bg-green-600" style="top: 20px; box-shadow: 0 0 0 4px #dcfce7;"></div>
+                        <div class="hidden md:block w-1/2 pl-12 order-1 md:order-2">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 journey-4-title">Launch & Beyond</h3>
+                            <p class="text-gray-600 journey-4-desc">CropSense Pro is live, helping cardamom farmers across Kerala. But this is just the beginning.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 px-4">
+        <div class="max-w-5xl mx-auto cta-section p-12 md:p-20 text-center text-white relative overflow-hidden">
+            <div class="cta-pattern"></div>
+            <div class="relative z-10">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6 cta-title">Join Us in Transforming Agriculture</h2>
+                <p class="text-xl text-green-100 mb-10 max-w-2xl mx-auto cta-subtitle">
+                    Whether you're a farmer looking for help, or someone who believes in our mission, we'd love to hear from you.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#" class="btn-white">
+                        <span class="start-farming-text">Start Farming Smarter</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="contact.html" class="px-8 py-4 border-2 border-white text-white rounded-full font-bold hover:bg-white/10 transition contact-team-btn">
+                        <span class="contact-team-text">Contact Our Team</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-16 px-4">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-12">
+            <div class="col-span-2">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center text-xl">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <span class="text-2xl font-bold">CropSense Pro</span>
+                </div>
+                <p class="text-gray-400 mb-6 max-w-md footer-desc">
+                    A student initiative from Mar Baselios Christian College of Engineering & Technology, dedicated to empowering farmers through accessible technology.
+                </p>
+                <div class="flex gap-4">
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                        <i class="fab fa-youtube"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-green-600 transition">
+                        <i class="fab fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-6 footer-links-title">Quick Links</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="new.html" class="footer-home hover:text-white transition">Home</a></li>
+                    <li><a href="crops.html" class="footer-crops hover:text-white transition">Available Crops</a></li>
+                    <li><a href="#" class="footer-about text-green-400">About Us</a></li>
+                    <li><a href="contact.html" class="footer-contact hover:text-white transition">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div>
+                <h4 class="font-bold text-lg mb-6 footer-contact-title">Contact</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li class="flex items-start gap-3">
+                        <i class="fas fa-map-marker-alt mt-1 text-green-600"></i>
+                        <span class="footer-address">Mar Baselios Christian College<br>Peermade, Kerala</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fas fa-envelope text-green-600"></i>
+                        <span>hello@cropsense.pro</span>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <i class="fas fa-phone text-green-600"></i>
+                        <span class="footer-phone">+91 XXXXX XXXXX</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+            <p class="footer-copyright">&copy; 2026 CropSense Pro. Made with ❤️ by students for farmers.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Language translations
+        const translations = {
+            en: {
+                // Navigation
+                navHome: "Home",
+                navCrops: "Crops",
+                navAbout: "About Us",
+                navContact: "Contact",
+                
+                // Hero
+                estText: "EST. 2026 BY STUDENTS FOR FARMERS",
+                heroTitle: "Growing Tomorrow's Harvest Today",
+                heroDesc: "We are a team of four engineering students from Mar Baselios Christian College who believe that every farmer deserves access to smart technology, regardless of their education or resources.",
+                discoverText: "Discover Our Story",
+                farmersHelpedText: "Farmers Helped",
+                ratingText: "User Rating",
+                
+                // Mission
+                missionTag: "Our Mission",
+                missionTitle: "Technology Should Work For Every Farmer",
+                missionDesc1: "We started CropSense Pro because we saw a gap. Big farms have access to expensive technology, but small farmers—who grow most of our food—are left behind.",
+                missionDesc2: "Our mission is simple: make smart farming accessible to everyone. No complex setups. No expensive equipment. Just a smartphone and simple advice that works.",
+                simpleTechTitle: "Simple Technology",
+                simpleTechDesc: "Works on any smartphone, even basic models. No internet? No problem.",
+                localLangTitle: "Local Language",
+                localLangDesc: "Full support in Malayalam and English. Speak to us in your language.",
+                affordableTitle: "Affordable",
+                affordableDesc: "Free basic features. Premium costs less than a cup of tea per day.",
+                
+                // Values
+                valuesTag: "Our Values",
+                valuesTitle: "What Drives Us Every Day",
+                valuesSubtitle: "These principles guide everything we build and every farmer we help.",
+                value1Title: "Farmer First",
+                value1Desc: "Every feature we build starts with one question: Will this help a farmer earn more or worry less?",
+                value2Title: "Simple Innovation",
+                value2Desc: "Complex technology made simple. If a farmer with a 5th-grade education can't use it, we redesign it.",
+                value3Title: "Trust & Transparency",
+                value3Desc: "No hidden fees. No confusing terms. We explain everything in plain language you can understand.",
+                value4Title: "Sustainable Growth",
+                value4Desc: "Helping farmers grow more with less water, less chemicals, and less waste. Good for the earth, good for the wallet.",
+                
+                // Journey
+                journeyTag: "Our Journey",
+                journeyTitle: "From Classroom to Farm Field",
+                journey1Date: "December 2025",
+                journey1Title: "The Idea",
+                journey1Desc: "We visited a cardamom farm in Idukki and saw farmers struggling with disease detection. They needed help, and we had skills.",
+                journey2Date: "January 2026",
+                journey2Title: "Research & Planning",
+                journey2Desc: "Spoke to 50+ farmers across Kerala. Learned that simplicity matters more than fancy features.",
+                journey3Date: "February-March 2026",
+                journey3Title: "Building CropSense",
+                journey3Desc: "Months of coding, testing, and refining. Our guide Dr. Ushus Maria Joseph helped us stay focused on farmer needs.",
+                journey4Date: "Today",
+                journey4Title: "Launch & Beyond",
+                journey4Desc: "CropSense Pro is live, helping cardamom farmers across Kerala. But this is just the beginning.",
+                
+                // CTA
+                ctaTitle: "Join Us in Transforming Agriculture",
+                ctaSubtitle: "Whether you're a farmer looking for help, or someone who believes in our mission, we'd love to hear from you.",
+                startFarmingText: "Start Farming Smarter",
+                contactTeamText: "Contact Our Team",
+                
+                // Footer
+                footerDesc: "A student initiative from Mar Baselios Christian College of Engineering & Technology, dedicated to empowering farmers through accessible technology.",
+                footerLinksTitle: "Quick Links",
+                footerHome: "Home",
+                footerCrops: "Available Crops",
+                footerAbout: "About Us",
+                footerContact: "Contact",
+                footerContactTitle: "Contact",
+                footerAddress: "Mar Baselios Christian College<br>Peermade, Kerala",
+                footerPhone: "+91 XXXXX XXXXX",
+                footerCopyright: "© 2026 CropSense Pro. Made with ❤️ by students for farmers."
+            },
+            ml: {
+                // Navigation
+                navHome: "ഹോം",
+                navCrops: "വിളകൾ",
+                navAbout: "ഞങ്ങളെക്കുറിച്ച്",
+                navContact: "ബന്ധപ്പെടുക",
+                
+                // Hero
+                estText: "2026-ൽ വിദ്യാർത്ഥികൾ കർഷകർക്കായി",
+                heroTitle: "നാളത്തെ വിളവെടുപ്പ് ഇന്ന് വളർത്തുന്നു",
+                heroDesc: "മാർ ബസേലിയോസ് ക്രിസ്ത്യൻ കോളേജിലെ നാല് എഞ്ചിനീയറിംഗ് വിദ്യാർത്ഥികളുടെ ഒരു ടീമാണ് ഞങ്ങൾ. വിദ്യാഭ്യാസമോ സമ്പത്തോ ഇല്ലാതെ, എല്ലാ കർഷകർക്കും സ്മാർട്ട് ടെക്നോളജി ആക്സസ് ചെയ്യാൻ അർഹതയുണ്ടെന്ന് ഞങ്ങൾ വിശ്വസിക്കുന്നു.",
+                discoverText: "ഞങ്ങളുടെ കഥ കണ്ടെത്തുക",
+                farmersHelpedText: "കർഷകർക്ക് സഹായം",
+                ratingText: "യൂസർ റേറ്റിംഗ്",
+                
+                // Mission
+                missionTag: "ഞങ്ങളുടെ ദൗത്യം",
+                missionTitle: "ടെക്നോളജി എല്ലാ കർഷകർക്കും വേണ്ടി പ്രവർത്തിക്കണം",
+                missionDesc1: "ഒരു വിടവ് ഞങ്ങൾ കണ്ടതിനാലാണ് ഞങ്ങൾ CropSense Pro ആരംഭിച്ചത്. വലിയ ഫാമുകൾക്ക് പണമുള്ള ടെക്നോളജി ആക്സസ് ഉണ്ട്, പക്ഷേ ചെറിയ കർഷകർ പിന്നിലാണ്.",
+                missionDesc2: "ഞങ്ങളുടെ ദൗത്യം ലളിതമാണ്: എല്ലാവർക്കും സ്മാർട്ട് കൃഷി ലഭ്യമാക്കുക. സങ്കീർണ്ണമായ സജ്ജീകരണങ്ങളില്ല. ചെലവേറിയ ഉപകരണങ്ങളില്ല. ഒരു സ്മാർട്ട്ഫോണും ലളിതമായ നൽകുന്ന ഉപദേശങ്ങളും മാത്രം.",
+                simpleTechTitle: "ലളിതമായ ടെക്നോളജി",
+                simpleTechDesc: "എല്ലാ സ്മാർട്ട്ഫോണുകളിലും പ്രവർത്തിക്കുന്നു. ഇന്റർനെറ്റ് ഇല്ലേ? പ്രശ്നമില്ല.",
+                localLangTitle: "സ്ഥാനിക ഭാഷ",
+                localLangDesc: "മലയാളത്തിലും ഇംഗ്ലീഷിലും പൂർണ്ണ പിന്തുണ. നിങ്ങളുടെ ഭാഷയിൽ ഞങ്ങളോട് സംസാരിക്കുക.",
+                affordableTitle: "വിലകുറഞ്ഞത്",
+                affordableDesc: "സൗജന്യ അടിസ്ഥാന സവിശേഷതകൾ. പ്രീമിയം ഒരു കപ്പ് ചായയുടെ വിലയേക്കാൾ കുറവാണ്.",
+                
+                // Values
+                valuesTag: "ഞങ്ങളുടെ മൂല്യങ്ങൾ",
+                valuesTitle: "എന്താണ് ഞങ്ങളെ പ്രചോദിപ്പിക്കുന്നത്",
+                valuesSubtitle: "എല്ലാ കർഷകർക്കും ഞങ്ങൾ നിർമ്മിക്കുന്നതിനും സഹായിക്കുന്നതിനും ഈ തത്വങ്ങൾ മാർഗ്ഗനിർദ്ദേശം നൽകുന്നു.",
+                value1Title: "കർഷകൻ ആദ്യം",
+                value1Desc: "ഞങ്ങൾ നിർമ്മിക്കുന്ന ഓരോ സവിശേഷതയും ഒരു ചോദ്യത്തോടെ ആരംഭിക്കുന്നു: ഇത് ഒരു കർഷകനെ കൂടുതൽ സമ്പാദിക്കാൻ സഹായിക്കുമോ അല്ലെങ്കിൽ കുറച്ച് ആശങ്കയോ?",
+                value2Title: "ലളിതമായ നവീകരണം",
+                value2Desc: "സങ്കീർണ്ണമായ ടെക്നോളജി ലളിതമാക്കി. 5ാം ക്ലാസ് വിദ്യാഭ്യാസമുള്ള ഒരു കർഷകന് ഉപയോഗിക്കാൻ കഴിയുന്നില്ലെങ്കിൽ, ഞങ്ങൾ അത് വീണ്ടും രൂപകൽപ്പന ചെയ്യുന്നു.",
+                value3Title: "വിശ്വാസവും പാരദർശകതയും",
+                value3Desc: "മറഞ്ഞിരിക്കുന്ന ഫീസുകളില്ല. ആശയക്കുഴപ്പമുള്ള നിബന്ധനകളില്ല. നിങ്ങൾക്ക് മനസ്സിലാകുന്ന ലളിതമായ ഭാഷയിൽ ഞങ്ങൾ എല്ലാം വിശദീകരിക്കുന്നു.",
+                value4Title: "സുസ്ഥിര വളർച്ച",
+                value4Desc: "കുറച്ച് വെള്ളം, കുറച്ച് രസതന്ത്രം, കുറച്ച് അപവർജനവുമായി കർഷകരെ കൂടുതൽ വളർത്താൻ സഹായിക്കുന്നു. ഭൂമിക്ക് നല്ലത്, പണസഞ്ചിക്ക് നല്ലത്.",
+                
+                // Journey
+                journeyTag: "ഞങ്ങളുടെ യാത്ര",
+                journeyTitle: "ക്ലാസ് മുറിയിൽ നിന്ന് കൃഷി പോലത്തേക്ക്",
+                journey1Date: "ഡിസംബർ 2025",
+                journey1Title: "ആശയം",
+                journey1Desc: "ഇടുക്കിയിലെ ഒരു ഏലക്ക തോട്ടം ഞങ്ങൾ സന്ദർശിച്ചു. രോഗ കണ്ടെത്തലിൽ കർഷകർ പരിശ്രമിക്കുന്നത് ഞങ്ങൾ കണ്ടു. അവർക്ക് സഹായം ആവശ്യമുണ്ടായിരുന്നു, ഞങ്ങൾക്ക് കഴിവുണ്ടായിരുന്നു.",
+                journey2Date: "ജനുവരി 2026",
+                journey2Title: "പഠനവും ആസൂത്രണവും",
+                journey2Desc: "കേരളത്തിലുടനീളം 50+ കർഷകരുമായി സംസാരിച്ചു. സങ്കീർണ്ണമായ സവിശേഷതകളേക്കാൾ ലളിതത പ്രധാനമാണെന്ന് മനസ്സിലായി.",
+                journey3Date: "ഫെബ്രുവരി-മാർച്ച് 2026",
+                journey3Title: "CropSense നിർമ്മിക്കുന്നു",
+                journey3Desc: "കോഡിംഗ്, ടെസ്റ്റിംഗ്, പരിഷ്കരിക്കൽ മാസങ്ങൾ. ഞങ്ങളുടെ മാർഗ്ഗദർശി ഡോ. ഉഷസ് മരിയ ജോസഫ് കർഷകരുടെ ആവശ്യങ്ങളിൽ ശ്രദ്ധ കേന്ദ്രീകരിക്കാൻ ഞങ്ങളെ സഹായിച്ചു.",
+                journey4Date: "ഇന്ന്",
+                journey4Title: "ലോഞ്ചും അതിനപ്പുറവും",
+                journey4Desc: "CropSense Pro ലൈവ് ആണ്, കേരളത്തിലുടനീളം ഏലക്ക കർഷകർക്ക് സഹായിക്കുന്നു. പക്ഷേ ഇത് ആരംഭം മാത്രമാണ്.",
+                
+                // CTA
+                ctaTitle: "കൃഷി പരിവർത്തനത്തിൽ ഞങ്ങളോട് ചേരുക",
+                ctaSubtitle: "സഹായം തേടുന്ന ഒരു കർഷകനാണോ നിങ്ങൾ, അല്ലെങ്കിൽ ഞങ്ങളുടെ ദൗത്യത്തിൽ വിശ്വസിക്കുന്ന ആരെങ്കിലുമാണോ, ഞങ്ങൾ നിങ്ങളിൽ നിന്ന് കേൾക്കാൻ ആഗ്രഹിക്കുന്നു.",
+                startFarmingText: "സ്മാർട്ടായി കൃഷി ചെയ്യാൻ തുടങ്ങുക",
+                contactTeamText: "ടീമിനെ ബന്ധപ്പെടുക",
+                
+                // Footer
+                footerDesc: "മാർ ബസേലിയോസ് ക്രിസ്ത്യൻ കോളേജ് ഓഫ് എഞ്ചിനീറിംഗ് ആൻഡ് ടെക്നോളജിയുടെ ഒരു വിദ്യാർത്ഥി സംരംഭം, ലഭ്യമായ ടെക്നോളജി വഴി കർഷകരെ ശക്തിപ്പെടുത്താൻ സമർപ്പിച്ചിരിക്കുന്നു.",
+                footerLinksTitle: "ക്വിക്ക് ലിങ്കുകൾ",
+                footerHome: "ഹോം",
+                footerCrops: "ലഭ്യമായ വിളകൾ",
+                footerAbout: "ഞങ്ങളെക്കുറിച്ച്",
+                footerContact: "ബന്ധപ്പെടുക",
+                footerContactTitle: "ബന്ധപ്പെടുക",
+                footerAddress: "മാർ ബസേലിയോസ് ക്രിസ്ത്യൻ കോളേജ്<br>പീരുമേട്, കേരളം",
+                footerPhone: "+91 XXXXX XXXXX",
+                footerCopyright: "© 2026 CropSense Pro. കർഷകർക്കായി ❤️ ഉടൻ വിദ്യാർത്ഥികൾ നിർമ്മിച്ചത്."
+            }
+        };
+
+        let currentLang = 'en';
+
+        function changeLang(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Update buttons
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-ml').classList.toggle('active', lang === 'ml');
+            
+            // Navigation
+            document.querySelector('.nav-home').textContent = t.navHome;
+            document.querySelector('.nav-crops').textContent = t.navCrops;
+            document.querySelector('.nav-about').textContent = t.navAbout;
+            document.querySelector('.nav-contact').textContent = t.navContact;
+            
+            // Hero
+            document.querySelector('.est-text').textContent = t.estText;
+            const heroTitleEl = document.querySelector('.hero-title-text');
+            if (lang === 'ml') {
+                heroTitleEl.innerHTML = 'നാളത്തെ <span class="text-green-600">വിളവെടുപ്പ്</span> ഇന്ന് വളർത്തുന്നു';
+            } else {
+                heroTitleEl.innerHTML = 'Growing <span class="text-green-600">Tomorrow\'s</span> Harvest Today';
+            }
+            document.querySelector('.hero-desc').textContent = t.heroDesc;
+            document.querySelector('.discover-text').textContent = t.discoverText;
+            document.querySelector('.farmers-helped-text').textContent = t.farmersHelpedText;
+            document.querySelector('.rating-text').textContent = t.ratingText;
+            
+            // Mission
+            document.querySelector('.mission-tag').textContent = t.missionTag;
+            const missionTitleEl = document.querySelector('.mission-title');
+            if (lang === 'ml') {
+                missionTitleEl.innerHTML = 'ടെക്നോളജി എല്ലാ കർഷകർക്കും വേണ്ടി <span class="text-green-600">പ്രവർത്തിക്കണം</span>';
+            } else {
+                missionTitleEl.innerHTML = 'Technology Should Work <span class="text-green-600">For Every Farmer</span>';
+            }
+            document.querySelector('.mission-desc-1').textContent = t.missionDesc1;
+            document.querySelector('.mission-desc-2').textContent = t.missionDesc2;
+            document.querySelector('.simple-tech-title').textContent = t.simpleTechTitle;
+            document.querySelector('.simple-tech-desc').textContent = t.simpleTechDesc;
+            document.querySelector('.local-lang-title').textContent = t.localLangTitle;
+            document.querySelector('.local-lang-desc').textContent = t.localLangDesc;
+            document.querySelector('.affordable-title').textContent = t.affordableTitle;
+            document.querySelector('.affordable-desc').textContent = t.affordableDesc;
+            
+            // Values
+            document.querySelector('.values-tag').textContent = t.valuesTag;
+            document.querySelector('.values-title').textContent = t.valuesTitle;
+            document.querySelector('.values-subtitle').textContent = t.valuesSubtitle;
+            document.querySelector('.value-1-title').textContent = t.value1Title;
+            document.querySelector('.value-1-desc').textContent = t.value1Desc;
+            document.querySelector('.value-2-title').textContent = t.value2Title;
+            document.querySelector('.value-2-desc').textContent = t.value2Desc;
+            document.querySelector('.value-3-title').textContent = t.value3Title;
+            document.querySelector('.value-3-desc').textContent = t.value3Desc;
+            document.querySelector('.value-4-title').textContent = t.value4Title;
+            document.querySelector('.value-4-desc').textContent = t.value4Desc;
+            
+            // Journey
+            document.querySelector('.journey-tag').textContent = t.journeyTag;
+            document.querySelector('.journey-title').textContent = t.journeyTitle;
+            
+            // Update all journey items (both desktop and mobile versions)
+            for (let i = 1; i <= 4; i++) {
+                // Dates
+                const dateEls = document.querySelectorAll(`.journey-${i}-date`);
+                dateEls.forEach(el => el.textContent = t[`journey${i}Date`]);
+                
+                // Titles
+                const titleEls = document.querySelectorAll(`.journey-${i}-title`);
+                titleEls.forEach(el => el.textContent = t[`journey${i}Title`]);
+                
+                // Descriptions
+                const descEls = document.querySelectorAll(`.journey-${i}-desc`);
+                descEls.forEach(el => el.textContent = t[`journey${i}Desc`]);
+            }
+            
+            // CTA
+            document.querySelector('.cta-title').textContent = t.ctaTitle;
+            document.querySelector('.cta-subtitle').textContent = t.ctaSubtitle;
+            document.querySelector('.start-farming-text').textContent = t.startFarmingText;
+            document.querySelector('.contact-team-text').textContent = t.contactTeamText;
+            
+            // Footer
+            document.querySelector('.footer-desc').textContent = t.footerDesc;
+            document.querySelector('.footer-links-title').textContent = t.footerLinksTitle;
+            document.querySelector('.footer-home').textContent = t.footerHome;
+            document.querySelector('.footer-crops').textContent = t.footerCrops;
+            document.querySelector('.footer-about').textContent = t.footerAbout;
+            document.querySelector('.footer-contact').textContent = t.footerContact;
+            document.querySelector('.footer-contact-title').textContent = t.footerContactTitle;
+            document.querySelector('.footer-address').innerHTML = t.footerAddress;
+            document.querySelector('.footer-phone').textContent = t.footerPhone;
+            document.querySelector('.footer-copyright').textContent = t.footerCopyright;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+
+const translations = {
+    en: {
+        // ... existing keys ...
+        navCrops: "Crops",  // ADD THIS
+        // ... rest of keys ...
+    },
+    ml: {
+        // ... existing keys ...
+        navCrops: "വിളകൾ",  // ADD THIS (Malayalam for "Crops")
+        // ... rest of keys ...
+    }
+};

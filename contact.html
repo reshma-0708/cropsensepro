@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - CropSense Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a5f3f',
+                        secondary: '#2d8f5f',
+                        accent: '#e8f5e9',
+                        dark: '#1a1a1a',
+                        light: '#fafdf7'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .input-focus-ring:focus {
+            box-shadow: 0 0 0 3px rgba(26, 95, 63, 0.1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #1a5f3f 0%, #2d8f5f 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .floating-leaf {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        .slide-up {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        @keyframes slideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        
+        /* Toggle Switch */
+        .language-toggle {
+            position: relative;
+            background: #f3f4f6;
+            border-radius: 9999px;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .language-toggle.active-en .toggle-slider {
+            transform: translateX(0);
+        }
+        .language-toggle.active-ml .toggle-slider {
+            transform: translateX(100%);
+        }
+        .toggle-slider {
+            position: absolute;
+            left: 4px;
+            width: calc(50% - 4px);
+            height: calc(100% - 8px);
+            background: white;
+            border-radius: 9999px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+        .toggle-option {
+            position: relative;
+            z-index: 2;
+            padding: 6px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: color 0.3s;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        .toggle-option.active {
+            color: #1a5f3f;
+        }
+        .toggle-option:not(.active) {
+            color: #6b7280;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a5f3f;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-light font-sans text-gray-800 overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3 cursor-pointer group">
+                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white transform group-hover:rotate-12 transition-transform">
+                        <i class="fas fa-leaf text-lg"></i>
+                    </div>
+                    <span class="text-2xl font-serif font-bold text-primary">CropSense Pro</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="new.html" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-key="navHome">Home</a>
+                    <a href="crops.html" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-key="navCrops">Crops</a>
+                    <a href="about.html" class="nav-link text-gray-600 hover:text-primary font-medium transition-colors" data-key="navAbout">About Us</a>
+                    <a href="#" class="nav-link text-primary font-semibold transition-colors" data-key="navContact">Contact</a>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <!-- Language Toggle -->
+                    <div class="language-toggle active-en" id="langToggle">
+                        <div class="toggle-slider"></div>
+                        <button class="toggle-option active" onclick="setLanguage('en')">English</button>
+                        <button class="toggle-option" onclick="setLanguage('ml')">മലയാളം</button>
+                    </div>
+
+                    <button class="hidden sm:block px-4 py-2 text-primary border-2 border-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all" id="btnLogin">
+                        Log In
+                    </button>
+                    <button class="px-6 py-2 bg-primary text-white rounded-full font-medium hover:bg-secondary transform hover:scale-105 transition-all shadow-lg hover:shadow-xl" id="btnGetStarted">
+                        Get Started
+                    </button>
+                    <button class="md:hidden text-gray-600 text-2xl" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="hidden md:hidden bg-white border-t border-gray-100" id="mobileMenu">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="new.html" class="block px-3 py-2 text-gray-600 hover:text-primary font-medium" data-key="navHome">Home</a>
+                <a href="crops.html" class="block px-3 py-2 text-gray-600 hover:text-primary font-medium" data-key="navCrops">Crops</a>
+                <a href="about.html" class="block px-3 py-2 text-gray-600 hover:text-primary font-medium" data-key="navAbout">About Us</a>
+                <a href="#" class="block px-3 py-2 text-primary font-semibold" data-key="navContact">Contact</a>
+                <div class="pt-4 flex items-center space-x-4">
+                    <span class="text-sm text-gray-500" data-key="language">Language:</span>
+                    <button onclick="setLanguage('en')" class="text-primary font-semibold">English</button>
+                    <button onclick="setLanguage('ml')" class="text-gray-600">മലയാളം</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Background Elements -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-secondary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+        
+        <div class="max-w-7xl mx-auto text-center relative z-10">
+            <div class="inline-flex items-center px-4 py-2 bg-accent rounded-full text-primary text-sm font-semibold mb-6 slide-up">
+                <i class="fas fa-headset mr-2"></i>
+                <span id="heroBadge">We're Here to Help</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-serif font-bold mb-6 slide-up delay-100">
+                <span id="heroTitle1">Let's </span><span class="gradient-text italic" id="heroTitle2">Grow</span><span id="heroTitle3"> Together</span>
+            </h1>
+            
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed slide-up delay-200" id="heroDesc">
+                Have questions about smart farming? Our team of agricultural experts and tech specialists is ready to support your journey toward better harvests.
+            </p>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="py-16 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12 items-start">
+                
+                <!-- Contact Info Cards -->
+                <div class="space-y-6">
+                    <!-- Location Card - Added missing opening div -->
+                    
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-shadow duration-300 border-l-4 border-secondary">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-14 h-14 bg-secondary/10 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-envelope text-2xl text-secondary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2" id="emailTitle">Email Us</h3>
+                                <p class="text-gray-600 mb-3" id="emailDesc">We typically respond within 24 hours</p>
+                                <a href="mailto:hello@cropsense.pro" class="text-lg font-semibold text-secondary hover:text-primary transition-colors">
+                                    hello@cropsense.pro
+                                </a>
+                                <br>
+                                <a href="mailto:support@cropsense.pro" class="text-gray-500 hover:text-primary transition-colors">
+                                    support@cropsense.pro
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-8 shadow-xl hover:shadow-2xl transition-shadow duration-300 border-l-4 border-green-400">
+                        <div class="flex items-start space-x-4">
+                            <div class="w-14 h-14 bg-green-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-phone text-2xl text-green-600"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900 mb-2" id="phoneTitle">Call Us</h3>
+                                <p class="text-gray-600 mb-3" id="phoneDesc">Mon-Fri from 8am to 6pm IST</p>
+                                <a href="tel:+919876543210" class="text-lg font-semibold text-primary hover:text-secondary transition-colors">
+                                    +91 98765 43210
+                                </a>
+                                <div class="flex items-center mt-3 space-x-2">
+                                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                    <span class="text-sm text-green-600 font-medium" id="availableText">Currently Available</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Social Links -->
+                    <div class="pt-6">
+                        <h4 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4" id="socialTitle">Follow Our Journey</h4>
+                        <div class="flex space-x-4">
+                            <a href="#" class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                                <i class="fab fa-instagram text-xl"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                                <i class="fab fa-twitter text-xl"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                                <i class="fab fa-linkedin-in text-xl"></i>
+                            </a>
+                            <a href="#" class="w-12 h-12 bg-white rounded-full shadow-md flex items-center justify-center text-gray-600 hover:bg-primary hover:text-white transition-all transform hover:scale-110">
+                                <i class="fab fa-youtube text-xl"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Form -->
+                <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-10 slide-up delay-300 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-accent rounded-full -translate-y-1/2 translate-x-1/2 opacity-50"></div>
+                    
+                    <div class="relative z-10">
+                        <h2 class="text-3xl font-serif font-bold text-gray-900 mb-2" id="formTitle">Send us a Message</h2>
+                        <p class="text-gray-600 mb-8" id="formDesc">Tell us about your farming needs and we'll get back to you shortly.</p>
+
+                        <form id="contactForm" class="space-y-6">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div class="relative">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2" id="labelFirst">First Name</label>
+                                    <input type="text" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary input-focus-ring outline-none transition-all bg-gray-50 focus:bg-white" placeholder="John">
+                                </div>
+                                <div class="relative">
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2" id="labelLast">Last Name</label>
+                                    <input type="text" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary input-focus-ring outline-none transition-all bg-gray-50 focus:bg-white" placeholder="Doe">
+                                </div>
+                            </div>
+
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2" id="labelEmail">Email Address</label>
+                                <input type="email" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary input-focus-ring outline-none transition-all bg-gray-50 focus:bg-white" placeholder="john@example.com">
+                            </div>
+
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2" id="labelPhone">Phone (Optional)</label>
+                                <input type="tel" class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary input-focus-ring outline-none transition-all bg-gray-50 focus:bg-white" placeholder="+91 98765 43210">
+                            </div>
+
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2" id="labelSubject">Subject</label>
+                                <select class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary input-focus-ring outline-none transition-all bg-gray-50 focus:bg-white appearance-none cursor-pointer" id="subjectSelect">
+                                    <option value="general">General Inquiry</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="partnership">Partnership Opportunity</option>
+                                    <option value="feature">Feature Request</option>
+                                    <option value="issue">Report an Issue</option>
+                                </select>
+                                <i class="fas fa-chevron-down absolute right-4 top-[38px] text-gray-400 pointer-events-none"></i>
+                            </div>
+
+                            <div class="relative">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2" id="labelMessage">Message</label>
+                                <textarea rows="4" required class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-primary input-focus-ring outline-none transition-all bg-gray-50 focus:bg-white resize-none" placeholder="Tell us how we can help you..."></textarea>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <input type="checkbox" id="newsletter" class="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary mt-0.5">
+                                <label for="newsletter" class="text-sm text-gray-600" id="newsletterLabel">
+                                    Subscribe to our newsletter for farming tips and product updates
+                                </label>
+                            </div>
+
+                            <button type="submit" class="w-full bg-primary text-white font-bold py-4 rounded-xl hover:bg-secondary transform hover:scale-[1.02] transition-all shadow-lg hover:shadow-xl flex items-center justify-center space-x-2 group">
+                                <span id="submitText">Send Message</span>
+                                <i class="fas fa-paper-plane group-hover:translate-x-1 transition-transform"></i>
+                            </button>
+                        </form>
+
+                        <!-- Success Message (Hidden by default) -->
+                        <div id="successMessage" class="hidden text-center py-12">
+                            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 floating-leaf">
+                                <i class="fas fa-check text-4xl text-green-600"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-gray-900 mb-2" id="successTitle">Message Sent!</h3>
+                            <p class="text-gray-600" id="successDesc">Thank you for reaching out. We'll get back to you within 24 hours.</p>
+                            <button onclick="resetForm()" class="mt-6 text-primary font-semibold hover:underline" id="resetBtn">Send another message</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+  
+
+    <!-- FAQ Section -->
+    <section class="py-20 px-4 sm:px-6 lg:px-8 bg-accent/30">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-4xl font-serif font-bold text-gray-900 mb-4" id="faqTitle">Frequently Asked Questions</h2>
+                <p class="text-gray-600" id="faqDesc">Quick answers to common questions</p>
+            </div>
+
+            <div class="space-y-4" id="faqContainer">
+                <!-- FAQ Item 1 -->
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-gray-900" id="faq1Q">How quickly do you respond to inquiries?</span>
+                        <i class="fas fa-chevron-down text-primary transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-gray-600 border-t border-gray-100 pt-4" id="faq1A">
+                        We aim to respond to all inquiries within 24 hours during business days. For urgent farming emergencies, please call our hotline directly.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 2 -->
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-gray-900" id="faq2Q">Do you offer on-site demonstrations?</span>
+                        <i class="fas fa-chevron-down text-primary transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-gray-600 border-t border-gray-100 pt-4" id="faq2A">
+                        Yes! We regularly conduct field demonstrations in partnership with local farming cooperatives. Contact us to schedule a demo in your area.
+                    </div>
+                </div>
+
+                <!-- FAQ Item 3 -->
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <button class="w-full px-6 py-4 text-left flex justify-between items-center hover:bg-gray-50 transition-colors" onclick="toggleFaq(this)">
+                        <span class="font-semibold text-gray-900" id="faq3Q">Is CropSense Pro available in regional languages?</span>
+                        <i class="fas fa-chevron-down text-primary transition-transform duration-300"></i>
+                    </button>
+                    <div class="hidden px-6 pb-4 text-gray-600 border-t border-gray-100 pt-4" id="faq3A">
+                        Absolutely. We currently support English and Malayalam, with Tamil, Hindi, and Kannada coming soon.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-primary">
+                            <i class="fas fa-leaf text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-serif font-bold">CropSense Pro</span>
+                    </div>
+                    <p class="text-green-100 max-w-sm" id="footerDesc">
+                        Empowering farmers with intelligent technology. Built by students, designed for the field.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4" id="footerLinks">Quick Links</h4>
+                    <ul class="space-y-2 text-green-100">
+                        <li><a href="new.html" class="hover:text-white transition-colors" data-key="navHome">Home</a></li>
+                        <li><a href="crops.html" class="hover:text-white transition-colors" data-key="navCrops">Available Crops</a></li>
+                        <li><a href="about.html" class="hover:text-white transition-colors" data-key="navAbout">About Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors" data-key="navContact">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4" id="footerContactTitle">Contact</h4>
+                    <ul class="space-y-2 text-green-100">
+                        <li><i class="fas fa-envelope mr-2"></i> hello@cropsense.pro</li>
+                        <li><i class="fas fa-phone mr-2"></i> +91 98765 43210</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i> Trivandrum, Kerala</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-green-700 pt-8 flex flex-col md:flex-row justify-between items-center">
+                <p class="text-green-200 text-sm" id="copyright">&copy; 2026 CropSense Pro. Built with <i class="fas fa-heart text-red-400"></i> by MBC Students.</p>
+                <div class="flex space-x-6 mt-4 md:mt-0">
+                    <a href="#" class="text-green-200 hover:text-white transition-colors text-sm" id="privacyPolicy">Privacy Policy</a>
+                    <a href="#" class="text-green-200 hover:text-white transition-colors text-sm" id="termsService">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Language Data - Complete translations
+        const translations = {
+            en: {
+                // Navigation
+                navHome: "Home",
+                navCrops: "Crops",
+                navAbout: "About Us",
+                navContact: "Contact",
+                btnLogin: "Log In",
+                btnGetStarted: "Get Started",
+                language: "Language:",
+                
+                // Hero
+                heroBadge: "We're Here to Help",
+                heroTitle1: "Let's ",
+                heroTitle2: "Grow",
+                heroTitle3: " Together",
+                heroDesc: "Have questions about smart farming? Our team of agricultural experts and tech specialists is ready to support your journey toward better harvests.",
+                
+                // Contact Cards
+                locationTitle: "Visit Our Campus",
+                directionsText: "Get Directions",
+                emailTitle: "Email Us",
+                emailDesc: "We typically respond within 24 hours",
+                phoneTitle: "Call Us",
+                phoneDesc: "Mon-Fri from 8am to 6pm IST",
+                availableText: "Currently Available",
+                socialTitle: "Follow Our Journey",
+                
+                // Form
+                formTitle: "Send us a Message",
+                formDesc: "Tell us about your farming needs and we'll get back to you shortly.",
+                labelFirst: "First Name",
+                labelLast: "Last Name",
+                labelEmail: "Email Address",
+                labelPhone: "Phone (Optional)",
+                labelSubject: "Subject",
+                labelMessage: "Message",
+                newsletterLabel: "Subscribe to our newsletter for farming tips and product updates",
+                submitText: "Send Message",
+                successTitle: "Message Sent!",
+                successDesc: "Thank you for reaching out. We'll get back to you within 24 hours.",
+                resetBtn: "Send another message",
+                
+                // FAQ
+                faqTitle: "Frequently Asked Questions",
+                faqDesc: "Quick answers to common questions",
+                faq1Q: "How quickly do you respond to inquiries?",
+                faq1A: "We aim to respond to all inquiries within 24 hours during business days. For urgent farming emergencies, please call our hotline directly.",
+                faq2Q: "Do you offer on-site demonstrations?",
+                faq2A: "Yes! We regularly conduct field demonstrations in partnership with local farming cooperatives. Contact us to schedule a demo in your area.",
+                faq3Q: "Is CropSense Pro available in regional languages?",
+                faq3A: "Absolutely. We currently support English and Malayalam, with Tamil, Hindi, and Kannada coming soon.",
+                
+                // Footer
+                footerDesc: "Empowering farmers with intelligent technology. Built by students, designed for the field.",
+                footerLinks: "Quick Links",
+                footerContactTitle: "Contact",
+                copyright: "&copy; 2026 CropSense Pro. Built with <i class=\"fas fa-heart text-red-400\"></i> by MBC Students.",
+                privacyPolicy: "Privacy Policy",
+                termsService: "Terms of Service",
+                
+                // Subjects dropdown
+                subjects: {
+                    general: "General Inquiry",
+                    support: "Technical Support",
+                    partnership: "Partnership Opportunity",
+                    feature: "Feature Request",
+                    issue: "Report an Issue"
+                }
+            },
+            ml: {
+                // Navigation
+                navHome: "ഹോം",
+                navCrops: "വിളകൾ",
+                navAbout: "ഞങ്ങളെക്കുറിച്ച്",
+                navContact: "ബന്ധപ്പെടുക",
+                btnLogin: "ലോഗിൻ",
+                btnGetStarted: "ആരംഭിക്കുക",
+                language: "ഭാഷ:",
+                
+                // Hero
+                heroBadge: "ഞങ്ങൾ സഹായിക്കാൻ തയ്യാറാണ്",
+                heroTitle1: "നമുക്ക് ഒരുമിച്ച് ",
+                heroTitle2: "വളരാം",
+                heroDesc: "സ്മാർട്ട് കൃഷിയെക്കുറിച്ച് ചോദ്യങ്ങളുണ്ടോ? കാർഷിക വിദഗ്ധരും ടെക് സ്പെഷലിസ്റ്റുകളും ഉള്ള ഞങ്ങളുടെ ടീം നിങ്ങളുടെ മികച്ച വിളവെടുപ്പിലേക്കുള്ള യാത്രയിൽ സഹായിക്കാൻ തയ്യാറാണ്.",
+                
+                // Contact Cards
+                locationTitle: "ഞങ്ങളുടെ കാമ്പസ് സന്ദർശിക്കുക",
+                directionsText: "ദിശകൾ കാണുക",
+                emailTitle: "എങങളെ ഇമെയിൽ ചെയ്യുക",
+                emailDesc: "24 മണിക്കൂറിനുള്ളിൽ ഞങ്ങൾ മറുപടി നൽകും",
+                phoneTitle: "വിളിക്കുക",
+                phoneDesc: "തിങ്കൾ മുതൽ വെള്ളി വരെ രാവിലെ 8 മുതൽ വൈകുന്നേരം 6 വരെ IST",
+                availableText: "ഇപ്പോൾ ലഭ്യമാണ്",
+                socialTitle: "ഞങ്ങളുടെ യാത്ര പിന്തുടരുക",
+                
+                // Form
+                formTitle: "ഞങ്ങൾക്ക് ഒരു സന്ദേശം അയയ്ക്കുക",
+                formDesc: "നിങ്ങളുടെ കൃഷി ആവശ്യങ്ങളെക്കുറിച്ച് പറയുക, ഞങ്ങൾ ഉടൻ തന്നെ മറുപടി നൽകും.",
+                labelFirst: "പേരിന്റെ ആദ്യഭാഗം",
+                labelLast: "പേരിന്റെ അവസാന ഭാഗം",
+                labelEmail: "ഇമെയിൽ വിലാസം",
+                labelPhone: "ഫോൺ (ഓപ്ഷണൽ)",
+                labelSubject: "വിഷയം",
+                labelMessage: "സന്ദേശം",
+                newsletterLabel: "കാർഷിക നുറുങ്ങുകളും ഉൽപ്പന്ന അപ്ഡേറ്റുകളും ലഭിക്കുന്നതിന് ഞങ്ങളുടെ ന്യൂസ്‌ലെറ്റർ സബ്സ്ക്രൈബ് ചെയ്യുക",
+                submitText: "സന്ദേശം അയയ്ക്കുക",
+                successTitle: "സന്ദേശം അയച്ചു!",
+                successDesc: "ബന്ധപ്പെട്ടതിന് നന്ദി. 24 മണിക്കൂറിനുള്ളിൽ ഞങ്ങൾ മറുപടി നൽകും.",
+                resetBtn: "മറ്റൊരു സന്ദേശം അയയ്ക്കുക",
+                
+                // FAQ
+                faqTitle: "പതിവുചോദ്യങ്ങൾ",
+                faqDesc: "സാധാരണ ചോദ്യങ്ങളുടെ വേഗത്തിലുള്ള ഉത്തരങ്ങൾ",
+                faq1Q: "എത്ര വേഗത്തിൽ നിങ്ങൾ മറുപടി നൽകും?",
+                faq1A: "ബിസിനസ് ദിവസങ്ങളിൽ ഞങ്ങൾ 24 മണിക്കൂറിനുള്ളിൽ എല്ലാ അന്വേഷണങ്ങൾക്കും മറുപടി നൽകാൻ ശ്രമിക്കുന്നു. അത്യാവശ്യ കാർഷിക അടിയന്തര സ്ഥിതികൾക്ക്, ദയവായി ഞങ്ങളുടെ ഹോട്ട്‌ലൈനിൽ വിളിക്കുക.",
+                faq2Q: "ഓൺ-സൈറ്റ് പ്രദർശനങ്ങൾ നടത്തുന്നുണ്ടോ?",
+                faq2A: "അതെ! പ്രാദേശിക കാർഷിക സഹകരണ സംഘങ്ങളുമായി സഹകരിച്ച് ഞങ്ങൾ കൃഷി പ്രദർശനങ്ങൾ നടത്തുന്നു. നിങ്ങളുടെ പ്രദേശത്ത് ഒരു ഡെമോ ഷെഡ്യൂൾ ചെയ്യാൻ ഞങ്ങളെ ബന്ധപ്പെടുക.",
+                faq3Q: "CropSense Pro പ്രാദേശിക ഭാഷകളിൽ ലഭ്യമാണോ?",
+                faq3A: "തീർച്ചയായും. ഞങ്ങൾ ഇപ്പോൾ ഇംഗ്ലീഷും മലയാളവും പിന്തുണയ്ക്കുന്നു, തമിഴ്, ഹിന്ദി, കന്നഡ ഉടൻ വരുന്നു.",
+                
+                // Footer
+                footerDesc: "ബുദ്ധിമാനായ സാങ്കേതികവിദ്യയിൽ കർഷകരെ ശക്തിപ്പെടുത്തുന്നു. വിദ്യാർത്ഥികളാൽ നിർമ്മിച്ചത്, കൃഷിക്കായി രൂപകൽപ്പന ചെയ്തത്.",
+                footerLinks: "ദ്രുത ലിങ്കുകൾ",
+                footerContactTitle: "ബന്ധപ്പെടുക",
+                copyright: "&copy; 2026 CropSense Pro. MBC വിദ്യാർത്ഥികൾ <i class=\"fas fa-heart text-red-400\"></i> യോടെ നിർമ്മിച്ചത്.",
+                privacyPolicy: "സ്വകാര്യതാ നയം",
+                termsService: "സേവന നിബന്ധനകൾ",
+                
+                // Subjects dropdown
+                subjects: {
+                    general: "പൊതു അന്വേഷണം",
+                    support: "സാങ്കേതിക പിന്തുണ",
+                    partnership: "പങ്കാളിത്ത അവസരം",
+                    feature: "സവിശേഷത അഭ്യർത്ഥന",
+                    issue: "ഒരു പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക"
+                }
+            }
+        };
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            // Update toggle appearance
+            const toggle = document.getElementById('langToggle');
+            const options = toggle.querySelectorAll('.toggle-option');
+            
+            if (lang === 'en') {
+                toggle.classList.remove('active-ml');
+                toggle.classList.add('active-en');
+                options[0].classList.add('active');
+                options[1].classList.remove('active');
+            } else {
+                toggle.classList.remove('active-en');
+                toggle.classList.add('active-ml');
+                options[0].classList.remove('active');
+                options[1].classList.add('active');
+            }
+
+            // Update all elements with data-key attribute (navigation links)
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (t[key]) {
+                    el.textContent = t[key];
+                }
+            });
+
+            // Update buttons
+            document.getElementById('btnLogin').textContent = t.btnLogin;
+            document.getElementById('btnGetStarted').textContent = t.btnGetStarted;
+
+            // Update Hero section
+            document.getElementById('heroBadge').textContent = t.heroBadge;
+            document.getElementById('heroTitle1').textContent = t.heroTitle1;
+            document.getElementById('heroTitle2').textContent = t.heroTitle2;
+            document.getElementById('heroTitle3').textContent = t.heroTitle3;
+            document.getElementById('heroDesc').textContent = t.heroDesc;
+
+            // Update Contact Cards
+            document.getElementById('locationTitle').textContent = t.locationTitle;
+            document.getElementById('directionsText').textContent = t.directionsText;
+            document.getElementById('emailTitle').textContent = t.emailTitle;
+            document.getElementById('emailDesc').textContent = t.emailDesc;
+            document.getElementById('phoneTitle').textContent = t.phoneTitle;
+            document.getElementById('phoneDesc').textContent = t.phoneDesc;
+            document.getElementById('availableText').textContent = t.availableText;
+            document.getElementById('socialTitle').textContent = t.socialTitle;
+
+            // Update Form
+            document.getElementById('formTitle').textContent = t.formTitle;
+            document.getElementById('formDesc').textContent = t.formDesc;
+            document.getElementById('labelFirst').textContent = t.labelFirst;
+            document.getElementById('labelLast').textContent = t.labelLast;
+            document.getElementById('labelEmail').textContent = t.labelEmail;
+            document.getElementById('labelPhone').textContent = t.labelPhone;
+            document.getElementById('labelSubject').textContent = t.labelSubject;
+            document.getElementById('labelMessage').textContent = t.labelMessage;
+            document.getElementById('newsletterLabel').textContent = t.newsletterLabel;
+            document.getElementById('submitText').textContent = t.submitText;
+
+            // Update Success Message
+            document.getElementById('successTitle').textContent = t.successTitle;
+            document.getElementById('successDesc').textContent = t.successDesc;
+            document.getElementById('resetBtn').textContent = t.resetBtn;
+
+            // Update FAQ
+            document.getElementById('faqTitle').textContent = t.faqTitle;
+            document.getElementById('faqDesc').textContent = t.faqDesc;
+            document.getElementById('faq1Q').textContent = t.faq1Q;
+            document.getElementById('faq1A').textContent = t.faq1A;
+            document.getElementById('faq2Q').textContent = t.faq2Q;
+            document.getElementById('faq2A').textContent = t.faq2A;
+            document.getElementById('faq3Q').textContent = t.faq3Q;
+            document.getElementById('faq3A').textContent = t.faq3A;
+
+            // Update Footer
+            document.getElementById('footerDesc').textContent = t.footerDesc;
+            document.getElementById('footerLinks').textContent = t.footerLinks;
+            document.getElementById('footerContactTitle').textContent = t.footerContactTitle;
+            document.getElementById('copyright').innerHTML = t.copyright;
+            document.getElementById('privacyPolicy').textContent = t.privacyPolicy;
+            document.getElementById('termsService').textContent = t.termsService;
+
+            // Update select dropdown options
+            const select = document.getElementById('subjectSelect');
+            const opts = select.querySelectorAll('option');
+            opts[0].textContent = t.subjects.general;
+            opts[1].textContent = t.subjects.support;
+            opts[2].textContent = t.subjects.partnership;
+            opts[3].textContent = t.subjects.feature;
+            opts[4].textContent = t.subjects.issue;
+
+            // Update HTML lang attribute
+            document.documentElement.lang = lang === 'ml' ? 'ml' : 'en';
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Form Handling
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = this.querySelector('button[type="submit"]');
+            const t = translations[currentLang];
+            
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ' + (currentLang === 'en' ? 'Sending...' : 'അയയ്ക്കുന്നു...');
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                this.style.display = 'none';
+                document.getElementById('successMessage').classList.remove('hidden');
+                document.getElementById('successMessage').classList.add('slide-up');
+            }, 1500);
+        });
+
+        function resetForm() {
+            const t = translations[currentLang];
+            document.getElementById('contactForm').reset();
+            document.getElementById('contactForm').style.display = 'block';
+            document.getElementById('successMessage').classList.add('hidden');
+            const btn = document.querySelector('button[type="submit"]');
+            btn.innerHTML = '<span id="submitText">' + t.submitText + '</span><i class="fas fa-paper-plane group-hover:translate-x-1 transition-transform"></i>';
+            btn.disabled = false;
+        }
+
+        // FAQ Toggle
+        function toggleFaq(button) {
+            const content = button.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+            } else {
+                navbar.classList.remove('shadow-md');
+            }
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.glass-card').forEach((el) => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease-out';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

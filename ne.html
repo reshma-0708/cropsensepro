@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropSense Pro - Smart Farming Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1a4d2e',
+                        secondary: '#4f772d',
+                        accent: '#90a955',
+                        light: '#ecf39e',
+                        cream: '#fefae0',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #1a4d2e 0%, #4f772d 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-pattern {
+            background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%239C92AC" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+        }
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(26, 77, 46, 0.15);
+        }
+        .nav-scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+</head>
+<body class="font-sans bg-cream text-gray-800 overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4 px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white">
+                    <i class="fas fa-leaf text-lg"></i>
+                </div>
+                <span class="text-2xl font-serif font-bold text-primary">CropSense Pro</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#home" class="text-gray-700 hover:text-primary font-medium transition-colors">Home</a>
+                <a href="#features" class="text-gray-700 hover:text-primary font-medium transition-colors">Features</a>
+                <a href="#crops" class="text-gray-700 hover:text-primary font-medium transition-colors">Crops</a>
+                <a href="#about" class="text-gray-700 hover:text-primary font-medium transition-colors">About</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button class="hidden md:block px-6 py-2 border-2 border-primary text-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all duration-300">
+                    Log In
+                </button>
+                <button class="px-6 py-2 bg-primary text-white rounded-full font-medium hover:bg-secondary transition-all duration-300 shadow-lg hover:shadow-xl">
+                    Get Started
+                </button>
+                <button class="md:hidden text-2xl text-primary">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden hero-pattern">
+        <!-- Background Elements -->
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-green-50/50 to-transparent -z-10"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-accent/20 rounded-full blur-3xl -z-10"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8 animate-fade-in-up">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/80 rounded-full border border-primary/20 text-primary text-sm font-medium">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    Currently Supporting: Cardamom
+                </div>
+                
+                <h1 class="text-5xl lg:text-7xl font-serif font-bold leading-tight text-primary">
+                    Cultivate Smarter,<br>
+                    <span class="text-gradient italic">Harvest Better</span>
+                </h1>
+                
+                <p class="text-xl text-gray-600 leading-relaxed max-w-lg">
+                    "Monitor, Diagnose, Cultivate" — Your intelligent companion for every phase of farming. From disease detection to market predictions, we've got you covered.
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button class="group px-8 py-4 bg-primary text-white rounded-full font-semibold text-lg hover:bg-secondary transition-all duration-300 shadow-xl hover:shadow-2xl flex items-center gap-2">
+                        Start Farming Smart
+                        <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                    <button class="px-8 py-4 border-2 border-primary/30 text-primary rounded-full font-semibold text-lg hover:border-primary hover:bg-primary/5 transition-all duration-300">
+                        Watch Demo
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-6 pt-4">
+                    <div class="flex -space-x-3">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full border-2 border-white" alt="Farmer">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full border-2 border-white" alt="Farmer">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" class="w-10 h-10 rounded-full border-2 border-white" alt="Farmer">
+                    </div>
+                    <div class="text-sm">
+                        <p class="font-semibold text-gray-800">Trusted by 10,000+ Farmers</p>
+                        <div class="flex items-center gap-1 text-yellow-500">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <span class="text-gray-600 ml-1">4.9/5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative">
+                <div class="relative z-10 rounded-3xl overflow-hidden shadow-2xl animate-float">
+                    <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800&h=600&fit=crop" 
+                         alt="Lush Cardamom Plantation" 
+                         class="w-full h-auto object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+                </div>
+                
+                <!-- Floating Cards -->
+                <div class="absolute -bottom-6 -left-6 bg-white p-4 rounded-2xl shadow-xl animate-float" style="animation-delay: 0.5s;">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600">
+                            <i class="fas fa-shield-virus text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Disease Alert</p>
+                            <p class="font-bold text-primary">None Detected</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute -top-6 -right-6 bg-white p-4 rounded-2xl shadow-xl animate-float" style="animation-delay: 1s;">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
+                            <i class="fas fa-chart-line text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Market Price</p>
+                            <p class="font-bold text-primary">₹2,450/kg</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-16 bg-primary text-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div class="scroll-reveal">
+                    <p class="text-4xl font-bold mb-2">98%</p>
+                    <p class="text-green-200">Disease Accuracy</p>
+                </div>
+                <div class="scroll-reveal">
+                    <p class="text-4xl font-bold mb-2">50K+</p>
+                    <p class="text-green-200">Active Farmers</p>
+                </div>
+                <div class="scroll-reveal">
+                    <p class="text-4xl font-bold mb-2">30%</p>
+                    <p class="text-green-200">Yield Increase</p>
+                </div>
+                <div class="scroll-reveal">
+                    <p class="text-4xl font-bold mb-2">24/7</p>
+                    <p class="text-green-200">AI Support</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center mb-16 scroll-reveal">
+                <span class="text-secondary font-semibold tracking-wider uppercase text-sm">Our Features</span>
+                <h2 class="text-4xl lg:text-5xl font-serif font-bold text-primary mt-3 mb-4">
+                    Everything You Need to Farm Better
+                </h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-lg">
+                    Comprehensive tools designed for both traditional wisdom and modern technology, supporting you through every crop cycle.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Disease Detection -->
+                <div class="feature-card group bg-cream p-8 rounded-3xl transition-all duration-500 scroll-reveal">
+                    <div class="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center text-red-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-microscope text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3">Disease Detection</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        AI-powered image recognition to identify plant diseases instantly. Upload a photo and get treatment recommendations within seconds.
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Instant diagnosis
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Organic treatment options
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Prevention guidelines
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Price Prediction -->
+                <div class="feature-card group bg-cream p-8 rounded-3xl transition-all duration-500 scroll-reveal">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-blue-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-brain text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3">Price Prediction</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Machine learning algorithms analyze market trends, weather patterns, and historical data to forecast future crop prices.
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            30-day forecasts
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Best time to sell alerts
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Market trend analysis
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Current Market Value -->
+                <div class="feature-card group bg-cream p-8 rounded-3xl transition-all duration-500 scroll-reveal">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center text-yellow-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-chart-bar text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-primary mb-3">Live Market Value</h3>
+                    <p class="text-gray-600 mb-6 leading-relaxed">
+                        Real-time market prices from major agricultural markets across the country. Never miss the best deal for your produce.
+                    </p>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Real-time updates
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Multiple market comparison
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-check text-green-500"></i>
+                            Price history charts
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Focus Section -->
+    <section id="crops" class="py-24 bg-gradient-to-b from-green-50 to-cream">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="scroll-reveal">
+                    <span class="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-semibold mb-4">Featured Crop</span>
+                    <h2 class="text-4xl lg:text-5xl font-serif font-bold text-primary mb-6">
+                        Cardamom Excellence
+                    </h2>
+                    <p class="text-gray-600 text-lg mb-8 leading-relaxed">
+                        Currently optimized for cardamom cultivation, we provide specialized guidance for the "Queen of Spices." From plantation management to harvest optimization, master every aspect of cardamom farming.
+                    </p>
+                    
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-white rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-primary">Plantation Management</h4>
+                                <p class="text-gray-600 text-sm">Soil health monitoring and shade regulation</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-white rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                                <i class="fas fa-bug"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-primary">Pest Control</h4>
+                                <p class="text-gray-600 text-sm">Early detection of capsule borer and thrips</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-white rounded-xl shadow-md flex items-center justify-center text-primary flex-shrink-0">
+                                <i class="fas fa-hand-holding-water"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-primary">Irrigation Scheduling</h4>
+                                <p class="text-gray-600 text-sm">Smart water management based on weather</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="px-8 py-3 bg-primary text-white rounded-full font-semibold hover:bg-secondary transition-colors shadow-lg">
+                        Explore Cardamom Guide
+                    </button>
+                </div>
+
+                <div class="relative scroll-reveal">
+                    <div class="grid grid-cols-2 gap-4">
+                        <img src="https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=400&h=500&fit=crop" 
+                             alt="Cardamom pods" 
+                             class="rounded-2xl shadow-lg w-full h-64 object-cover transform translate-y-8">
+                        <img src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400&h=500&fit=crop" 
+                             alt="Cardamom flowers" 
+                             class="rounded-2xl shadow-lg w-full h-64 object-cover">
+                    </div>
+                    <div class="absolute -z-10 inset-0 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-3xl transform rotate-3"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl font-serif font-bold text-primary mb-4">Simple Steps to Smart Farming</h2>
+                <p class="text-gray-600">Get started in minutes, not hours</p>
+            </div>
+
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="text-center scroll-reveal group">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-cream rounded-full flex items-center justify-center text-primary text-2xl font-bold border-2 border-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                        1
+                    </div>
+                    <h3 class="font-bold text-primary mb-2">Create Account</h3>
+                    <p class="text-sm text-gray-600">Sign up with your mobile number in 30 seconds</p>
+                </div>
+                <div class="text-center scroll-reveal group">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-cream rounded-full flex items-center justify-center text-primary text-2xl font-bold border-2 border-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                        2
+                    </div>
+                    <h3 class="font-bold text-primary mb-2">Select Crop</h3>
+                    <p class="text-sm text-gray-600">Choose cardamom or other supported crops</p>
+                </div>
+                <div class="text-center scroll-reveal group">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-cream rounded-full flex items-center justify-center text-primary text-2xl font-bold border-2 border-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                        3
+                    </div>
+                    <h3 class="font-bold text-primary mb-2">Monitor</h3>
+                    <p class="text-sm text-gray-600">Use our tools to track health and market</p>
+                </div>
+                <div class="text-center scroll-reveal group">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-cream rounded-full flex items-center justify-center text-primary text-2xl font-bold border-2 border-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                        4
+                    </div>
+                    <h3 class="font-bold text-primary mb-2">Harvest & Sell</h3>
+                    <p class="text-sm text-gray-600">Get best prices with our market insights</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-24 bg-primary text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1920&h=1080&fit=crop" class="w-full h-full object-cover" alt="Pattern">
+        </div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 relative z-10">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl font-serif font-bold mb-4">Trusted by Farmers</h2>
+                <p class="text-green-200">Hear from our community</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="glass-effect p-8 rounded-3xl scroll-reveal">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1562788869-4ed32648eb72?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover" alt="Farmer">
+                        <div>
+                            <p class="font-bold">Rajan Nair</p>
+                            <p class="text-sm text-green-200">Kerala, India</p>
+                        </div>
+                    </div>
+                    <p class="text-green-50">"The disease detection saved my entire cardamom plantation. Caught the infection early and treated it organically. Best investment for any farmer."</p>
+                    <div class="flex gap-1 text-yellow-400 mt-4">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-8 rounded-3xl scroll-reveal">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover" alt="Farmer">
+                        <div>
+                            <p class="font-bold">Priya Sharma</p>
+                            <p class="text-sm text-green-200">Karnataka, India</p>
+                        </div>
+                    </div>
+                    <p class="text-green-50">"Price predictions are incredibly accurate. I sold my harvest at peak price last season, earning 40% more than usual. Highly recommended!"</p>
+                    <div class="flex gap-1 text-yellow-400 mt-4">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+
+                <div class="glass-effect p-8 rounded-3xl scroll-reveal">
+                    <div class="flex items-center gap-4 mb-4">
+                        <img src="https://images.unsplash.com/photo-1595152772835-219674b2a8a6?w=100&h=100&fit=crop" class="w-12 h-12 rounded-full object-cover" alt="Farmer">
+                        <div>
+                            <p class="font-bold">Thomas Mathew</p>
+                            <p class="text-sm text-green-200">Tamil Nadu, India</p>
+                        </div>
+                    </div>
+                    <p class="text-green-50">"As a young farmer, this app bridges traditional knowledge with technology. The interface is simple enough for my father to use too."</p>
+                    <div class="flex gap-1 text-yellow-400 mt-4">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 bg-cream">
+        <div class="max-w-5xl mx-auto px-6 lg:px-12 text-center scroll-reveal">
+            <h2 class="text-4xl lg:text-5xl font-serif font-bold text-primary mb-6">
+                Ready to Transform Your Farming?
+            </h2>
+            <p class="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+                Join thousands of farmers who are already cultivating smarter. Start your journey with CropSense Pro today.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <button class="px-10 py-4 bg-primary text-white rounded-full font-bold text-lg hover:bg-secondary transition-all duration-300 shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
+                    Get Started Free
+                </button>
+                <button class="px-10 py-4 bg-white text-primary border-2 border-primary rounded-full font-bold text-lg hover:bg-primary hover:text-white transition-all duration-300">
+                    Contact Sales
+                </button>
+            </div>
+            <p class="mt-6 text-sm text-gray-500">No credit card required • Free 14-day trial • Cancel anytime</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-primary text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12">
+            <div class="grid md:grid-cols-4 gap-12 mb-12">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-primary">
+                            <i class="fas fa-leaf text-lg"></i>
+                        </div>
+                        <span class="text-2xl font-serif font-bold">CropSense Pro</span>
+                    </div>
+                    <p class="text-green-200 mb-4">Empowering farmers with technology for better yields and sustainable farming.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Features</h4>
+                    <ul class="space-y-2 text-green-200">
+                        <li><a href="#" class="hover:text-white transition-colors">Disease Detection</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Price Prediction</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Market Values</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Weather Alerts</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Crops</h4>
+                    <ul class="space-y-2 text-green-200">
+                        <li><a href="#" class="hover:text-white transition-colors">Cardamom</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Coming Soon</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Crop Guide</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Best Practices</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-lg mb-4">Contact</h4>
+                    <ul class="space-y-2 text-green-200">
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-envelope"></i>
+                            support@cropsense.pro
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-phone"></i>
+                            +91 1800-123-4567
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Kochi, Kerala, India
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/20 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-green-200 text-sm">© 2026 CropSense Pro. All rights reserved.</p>
+                <div class="flex gap-6 text-sm text-green-200">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('nav-scrolled');
+            } else {
+                navbar.classList.remove('nav-scrolled');
+            }
+        });
+
+        // Scroll reveal animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach((el) => observer.observe(el));
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Counter animation for stats
+        const animateCounter = (element, target) => {
+            let current = 0;
+            const increment = target / 100;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target + (element.textContent.includes('%') ? '%' : element.textContent.includes('K') ? 'K+' : '+');
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current) + (element.textContent.includes('%') ? '%' : element.textContent.includes('K') ? 'K+' : '+');
+                }
+            }, 20);
+        };
+
+        // Trigger counter animation when stats section is visible
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counters = entry.target.querySelectorAll('.text-4xl');
+                    counters.forEach(counter => {
+                        const text = counter.textContent;
+                        const num = parseInt(text);
+                        if (!isNaN(num)) {
+                            counter.textContent = '0';
+                            setTimeout(() => animateCounter(counter, num), 200);
+                        }
+                    });
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        const statsSection = document.querySelector('.bg-primary.text-white');
+        if (statsSection) statsObserver.observe(statsSection);
+    </script>
+</body>
+</html>

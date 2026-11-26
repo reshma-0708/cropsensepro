@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - CropSense Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1a4d2e',
+                        secondary: '#4f772d',
+                        accent: '#90a955',
+                        light: '#ecf39e',
+                        cream: '#fefae0',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .farmer-card {
+            transition: all 0.3s ease;
+        }
+        .farmer-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(26, 77, 46, 0.15);
+        }
+        [lang="ml"] .translatable {
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body class="font-sans bg-gradient-to-br from-green-50 to-cream min-h-screen flex items-center justify-center p-4" lang="en">
+
+    <div class="max-w-4xl w-full">
+        <!-- Logo -->
+        <div class="text-center mb-12">
+            <div class="inline-flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-white">
+                    <i class="fas fa-leaf text-xl"></i>
+                </div>
+                <span class="text-3xl font-serif font-bold text-primary translatable" data-key="brand">CropSense Pro</span>
+            </div>
+            <h1 class="text-4xl font-serif font-bold text-primary mb-3 translatable" data-key="welcomeTitle">Welcome to Smart Farming</h1>
+            <p class="text-gray-600 text-lg translatable" data-key="welcomeSubtitle">Please select your farmer type to continue</p>
+        </div>
+
+        <!-- Options Grid -->
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- New Farmer -->
+            <a href="register.html" class="farmer-card bg-white rounded-3xl p-8 text-center border-2 border-transparent hover:border-primary group">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-primary transition-colors">
+                    <i class="fas fa-seedling text-3xl text-primary group-hover:text-white transition-colors"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-primary mb-3 translatable" data-key="newFarmer">New Farmer</h2>
+                <p class="text-gray-600 mb-6 translatable" data-key="newFarmerDesc">Join our community and start your smart farming journey today</p>
+                <button class="px-8 py-3 bg-primary text-white rounded-full font-semibold hover:bg-secondary transition-all translatable" data-key="registerBtn">
+                    Register Now
+                </button>
+            </a>
+
+            <!-- Existing Farmer -->
+            <a href="login.html" class="farmer-card bg-white rounded-3xl p-8 text-center border-2 border-transparent hover:border-primary group">
+                <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-primary transition-colors">
+                    <i class="fas fa-tractor text-3xl text-primary group-hover:text-white transition-colors"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-primary mb-3 translatable" data-key="existingFarmer">Existing Farmer</h2>
+                <p class="text-gray-600 mb-6 translatable" data-key="existingFarmerDesc">Welcome back! Access your dashboard and continue farming</p>
+                <button class="px-8 py-3 border-2 border-primary text-primary rounded-full font-semibold hover:bg-primary hover:text-white transition-all translatable" data-key="loginBtn">
+                    Login
+                </button>
+            </a>
+        </div>
+
+        <!-- Back to Home -->
+        <div class="text-center mt-12">
+            <a href="new.html" class="text-gray-500 hover:text-primary transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+                <span class="translatable" data-key="backHome">Back to Home</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                brand: "CropSense Pro",
+                welcomeTitle: "Welcome to Smart Farming",
+                welcomeSubtitle: "Please select your farmer type to continue",
+                newFarmer: "New Farmer",
+                newFarmerDesc: "Join our community and start your smart farming journey today",
+                registerBtn: "Register Now",
+                existingFarmer: "Existing Farmer",
+                existingFarmerDesc: "Welcome back! Access your dashboard and continue farming",
+                loginBtn: "Login",
+                backHome: "Back to Home"
+            },
+            ml: {
+                brand: "ക്രോപ്സെൻസ് പ്രോ",
+                welcomeTitle: "സ്മാർട്ട് കൃഷിയിലേക്ക് സ്വാഗതം",
+                welcomeSubtitle: "തുടരാൻ നിങ്ങളുടെ കർഷക തരം തിരഞ്ഞെടുക്കുക",
+                newFarmer: "പുതിയ കർഷകൻ",
+                newFarmerDesc: "ഞങ്ങളുടെ കമ്മ്യൂണിറ്റിയിൽ ചേരുകയും ഇന്ന് തന്നെ നിങ്ങളുടെ സ്മാർട്ട് കൃഷി യാത്ര ആരംഭിക്കുകയും ചെയ്യുക",
+                registerBtn: "രജിസ്റ്റർ ചെയ്യുക",
+                existingFarmer: "നിലവിലെ കർഷകൻ",
+                existingFarmerDesc: "പുനഃസ്വാഗതം! നിങ്ങളുടെ ഡാഷ്ബോർഡ് ആക്‌സസ് ചെയ്ത് കൃഷി തുടരുക",
+                loginBtn: "ലോഗിൻ",
+                backHome: "ഹോമിലേക്ക് തിരികെ പോകുക"
+            }
+        };
+
+        let currentLang = localStorage.getItem('language') || 'en';
+
+        function updateContent() {
+            const texts = translations[currentLang];
+            document.querySelectorAll('.translatable').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (texts[key]) {
+                    element.textContent = texts[key];
+                }
+            });
+            document.body.setAttribute('lang', currentLang);
+        }
+
+        document.addEventListener('DOMContentLoaded', updateContent);
+    </script>
+</body>
+</html>

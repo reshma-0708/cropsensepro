@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropSense Pro | Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Inter', 'Noto Sans Malayalam', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1a4d2e',
+                        secondary: '#4f772d',
+                        accent: '#90a955',
+                        cream: '#fefae0',
+                        darkgreen: '#143620',
+                        lightgreen: '#e8f5e9'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans Malayalam', sans-serif;
+            background-color: #f5f7f4;
+        }
+        
+        [lang="ml"] body {
+            font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+        }
+        
+        [lang="ml"] h1, [lang="ml"] h2, [lang="ml"] h3 {
+            font-family: 'Noto Sans Malayalam', serif;
+        }
+        
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-link:hover, .sidebar-link.active {
+            background-color: rgba(26, 77, 46, 0.1);
+            color: #1a4d2e;
+            border-right: 3px solid #1a4d2e;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(26, 77, 46, 0.15);
+        }
+        
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background-color: #1a4d2e;
+            color: white;
+        }
+        
+        .grade-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .grade-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .grade-card.selected {
+            border: 3px solid #1a4d2e;
+            background-color: #e8f5e9;
+        }
+        
+        .upload-area {
+            border: 2px dashed #1a4d2e;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background-color: #e8f5e9;
+        }
+        
+        .lang-toggle {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: #e0e0e0;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .lang-toggle.active {
+            background-color: #1a4d2e;
+        }
+        
+        .lang-toggle-ball {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .lang-toggle.active .lang-toggle-ball {
+            transform: translateX(30px);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .maintenance-illustration {
+            font-size: 6rem;
+            color: #90a955;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .weather-card {
+            background: linear-gradient(135deg, #1a4d2e 0%, #4f772d 100%);
+        }
+        
+        .price-up { color: #22c55e; }
+        .price-down { color: #ef4444; }
+        
+        .disease-result {
+            display: none;
+        }
+        
+        .disease-result.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen" lang="en">
+
+    <!-- Top Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white">
+                        <i class="fas fa-leaf text-lg"></i>
+                    </div>
+                    <span class="text-xl font-serif font-bold text-primary translatable" data-key="brand">CropSense Pro</span>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <!-- Crop Selector -->
+                    <div class="relative">
+                        <select id="cropSelector" onchange="handleCropChange(this.value)" 
+                                class="appearance-none bg-gray-50 border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-primary cursor-pointer font-medium">
+                            <option value="cardamom" class="translatable" data-key="cardamom">Cardamom (ഏലം)</option>
+                            <option value="pepper" class="translatable" data-key="pepper">Pepper (കുരുമുളക്)</option>
+                            <option value="turmeric" class="translatable" data-key="turmeric">Turmeric (മഞ്ഞൾ)</option>
+                            <option value="ginger" class="translatable" data-key="ginger">Ginger (ഇഞ്ചി)</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <i class="fas fa-chevron-down text-xs"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Language Toggle -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm text-gray-600 font-medium">EN</span>
+                        <div class="lang-toggle" id="langToggle" onclick="toggleLanguage()">
+                            <div class="lang-toggle-ball" id="langBall">EN</div>
+                        </div>
+                        <span class="text-sm text-gray-600 font-medium">ML</span>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="flex items-center gap-3 pl-4 border-l border-gray-200">
+                        <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm font-bold">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex max-w-7xl mx-auto">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white min-h-screen border-r border-gray-200 hidden lg:block sticky top-16">
+            <nav class="mt-8 px-4 space-y-2">
+                <a href="#dashboard" onclick="showSection('dashboard')" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium">
+                    <i class="fas fa-home w-5"></i>
+                    <span class="translatable" data-key="dashboard">Dashboard</span>
+                </a>
+                <a href="#grades" onclick="showSection('grades')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium">
+                    <i class="fas fa-layer-group w-5"></i>
+                    <span class="translatable" data-key="grades">Grades & Quality</span>
+                </a>
+                <a href="#cultivation" onclick="showSection('cultivation')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium">
+                    <i class="fas fa-seedling w-5"></i>
+                    <span class="translatable" data-key="cultivation">Cultivation Guide</span>
+                </a>
+                <a href="#disease" onclick="showSection('disease')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium">
+                    <i class="fas fa-microscope w-5"></i>
+                    <span class="translatable" data-key="disease">Disease Detection</span>
+                </a>
+                <a href="#market" onclick="showSection('market')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span class="translatable" data-key="market">Market Prices</span>
+                </a>
+                <a href="#weather" onclick="showSection('weather')" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 font-medium">
+                    <i class="fas fa-cloud-sun w-5"></i>
+                    <span class="translatable" data-key="weather">Weather</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 lg:p-8" id="mainContent">
+            
+            <!-- Cardamom Dashboard -->
+            <div id="cardamomContent" class="space-y-6">
+                
+                <!-- Welcome Header -->
+                <div class="flex justify-between items-end mb-8">
+                    <div>
+                        <h1 class="text-3xl font-serif font-bold text-primary mb-2 translatable" data-key="welcomeCardamom">Cardamom Cultivation Center</h1>
+                        <p class="text-gray-600 translatable" data-key="cardamomSubtitle">Complete guidance for premium cardamom production</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500 translatable" data-key="lastUpdated">Last updated</p>
+                        <p class="font-semibold text-primary" id="currentDate">Mar 5, 2026</p>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover">
+                        <div class="flex items-center justify-between mb-2">
+                            <i class="fas fa-thermometer-half text-2xl text-orange-500"></i>
+                            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider translatable" data-key="temp">Temperature</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800">22°C</p>
+                        <p class="text-sm text-gray-500 mt-1 translatable" data-key="idealRange">Ideal: 10-25°C</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover">
+                        <div class="flex items-center justify-between mb-2">
+                            <i class="fas fa-tint text-2xl text-blue-500"></i>
+                            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider translatable" data-key="humidity">Humidity</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800">75%</p>
+                        <p class="text-sm text-gray-500 mt-1 translatable" data-key="idealHumidity">Ideal: 70-80%</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover">
+                        <div class="flex items-center justify-between mb-2">
+                            <i class="fas fa-dollar-sign text-2xl text-green-500"></i>
+                            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider translatable" data-key="marketPrice">Market Price</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800">₹2,850</p>
+                        <p class="text-sm text-green-600 mt-1 flex items-center gap-1">
+                            <i class="fas fa-arrow-up text-xs"></i>
+                            <span>+5.2%</span>
+                        </p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 card-hover">
+                        <div class="flex items-center justify-between mb-2">
+                            <i class="fas fa-calendar-alt text-2xl text-purple-500"></i>
+                            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider translatable" data-key="harvest">Harvest Season</span>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800 translatable" data-key="months">Aug-Oct</p>
+                        <p class="text-sm text-gray-500 mt-1 translatable" data-key="daysLeft">45 days to harvest</p>
+                    </div>
+                </div>
+
+                <!-- Grades Section -->
+                <section id="gradesSection" class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-serif font-bold text-primary translatable" data-key="cardamomGrades">Cardamom Grades</h2>
+                        <button class="text-sm text-primary font-semibold hover:underline translatable" data-key="viewAll">View All Details</button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Grade A -->
+                        <div class="grade-card selected bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200" onclick="selectGrade('A')">
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="bg-primary text-white px-3 py-1 rounded-full text-sm font-bold">Grade A</span>
+                                <i class="fas fa-crown text-yellow-500 text-xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 translatable" data-key="gradeA">Alleppey Green</h3>
+                            <p class="text-sm text-gray-600 mb-4 translatable" data-key="gradeADesc">Premium quality, bold size, deep green color</p>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="size">Size:</span>
+                                    <span class="font-semibold">7mm+</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="color">Color:</span>
+                                    <span class="font-semibold translatable" data-key="deepGreen">Deep Green</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="price">Price:</span>
+                                    <span class="font-bold text-primary">₹3,200/kg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grade B -->
+                        <div class="grade-card bg-gray-50 rounded-2xl p-6 border border-gray-200" onclick="selectGrade('B')">
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="bg-secondary text-white px-3 py-1 rounded-full text-sm font-bold">Grade B</span>
+                                <i class="fas fa-star text-gray-400 text-xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 translatable" data-key="gradeB">Coorg Green</h3>
+                            <p class="text-sm text-gray-600 mb-4 translatable" data-key="gradeBDesc">Good quality, medium size, light green</p>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="size">Size:</span>
+                                    <span class="font-semibold">5-7mm</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="color">Color:</span>
+                                    <span class="font-semibold translatable" data-key="lightGreen">Light Green</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="price">Price:</span>
+                                    <span class="font-bold text-primary">₹2,400/kg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grade C -->
+                        <div class="grade-card bg-gray-50 rounded-2xl p-6 border border-gray-200" onclick="selectGrade('C')">
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="bg-gray-500 text-white px-3 py-1 rounded-full text-sm font-bold">Grade C</span>
+                                <i class="fas fa-leaf text-gray-400 text-xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 translatable" data-key="gradeC">Standard</h3>
+                            <p class="text-sm text-gray-600 mb-4 translatable" data-key="gradeCDesc">Regular quality, smaller size, mixed color</p>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="size">Size:</span>
+                                    <span class="font-semibold">&lt;5mm</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="color">Color:</span>
+                                    <span class="font-semibold translatable" data-key="mixed">Mixed</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500 translatable" data-key="price">Price:</span>
+                                    <span class="font-bold text-primary">₹1,800/kg</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Grade Info -->
+                    <div id="gradeDetails" class="mt-8 p-6 bg-cream rounded-2xl border border-green-200">
+                        <h3 class="text-xl font-bold text-primary mb-4 translatable" data-key="growingConditions">Growing Conditions for Grade A</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-sun text-yellow-500"></i>
+                                    <span class="translatable" data-key="climate">Climate Requirements</span>
+                                </h4>
+                                <ul class="space-y-2 text-sm text-gray-600 ml-6">
+                                    <li class="translatable" data-key="climate1">• Altitude: 600-1200m above sea level</li>
+                                    <li class="translatable" data-key="climate2">• Temperature: 10-25°C (ideal 18-22°C)</li>
+                                    <li class="translatable" data-key="climate3">• Rainfall: 1500-4000mm annually</li>
+                                    <li class="translatable" data-key="climate4">• Shade: 40-50% shade required</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                                    <i class="fas fa-flask text-blue-500"></i>
+                                    <span class="translatable" data-key="soil">Soil & Nutrition</span>
+                                </h4>
+                                <ul class="space-y-2 text-sm text-gray-600 ml-6">
+                                    <li class="translatable" data-key="soil1">• Well-drained loamy soil</li>
+                                    <li class="translatable" data-key="soil2">• pH: 5.5-6.5 (slightly acidic)</li>
+                                    <li class="translatable" data-key="soil3">• Rich in organic matter</li>
+                                    <li class="translatable" data-key="soil4">• Good moisture retention</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Cultivation Guide -->
+                <section id="cultivationSection" class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-6">
+                    <h2 class="text-2xl font-serif font-bold text-primary mb-6 translatable" data-key="cultivationGuide">Complete Cultivation Guide</h2>
+                    
+                    <div class="space-y-6">
+                        <!-- Planting -->
+                        <div class="border-l-4 border-primary pl-6 py-2">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
+                                <i class="fas fa-spa text-primary"></i>
+                                <span class="translatable" data-key="planting">Planting & Spacing</span>
+                            </h3>
+                            <p class="text-gray-600 mb-3 translatable" data-key="plantingDesc">
+                                Plant during June-July (monsoon season). Dig pits of 60cm x 60cm x 60cm at a spacing of 2m x 2m. 
+                                Fill with topsoil mixed with 10-15kg compost and 100g rock phosphate.
+                            </p>
+                            <div class="bg-green-50 p-4 rounded-lg">
+                                <p class="text-sm text-primary font-semibold translatable" data-key="proTip">💡 Pro Tip:</p>
+                                <p class="text-sm text-gray-600 translatable" data-key="plantingTip">Plant at the onset of monsoon for better establishment. Maintain 30-40% shade using artificial shade or forest trees.</p>
+                            </div>
+                        </div>
+
+                        <!-- Irrigation -->
+                        <div class="border-l-4 border-blue-500 pl-6 py-2">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
+                                <i class="fas fa-tint text-blue-500"></i>
+                                <span class="translatable" data-key="irrigation">Irrigation Schedule</span>
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-3">
+                                <div class="bg-blue-50 p-4 rounded-xl">
+                                    <p class="font-semibold text-blue-800 mb-1 translatable" data-key="summer">Summer (Mar-May)</p>
+                                    <p class="text-sm text-gray-600 translatable" data-key="summerIrr">Every 7-10 days</p>
+                                    <p class="text-xs text-gray-500 mt-1">8-10 liters/plant</p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-xl">
+                                    <p class="font-semibold text-green-800 mb-1 translatable" data-key="monsoon">Monsoon (Jun-Sep)</p>
+                                    <p class="text-sm text-gray-600 translatable" data-key="monsoonIrr">Minimal/No irrigation</p>
+                                    <p class="text-xs text-gray-500 mt-1 translatable" data-key="drainage">Ensure drainage</p>
+                                </div>
+                                <div class="bg-orange-50 p-4 rounded-xl">
+                                    <p class="font-semibold text-orange-800 mb-1 translatable" data-key="winter">Winter (Oct-Feb)</p>
+                                    <p class="text-sm text-gray-600 translatable" data-key="winterIrr">Every 15-20 days</p>
+                                    <p class="text-xs text-gray-500 mt-1">5-6 liters/plant</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Fertilizer -->
+                        <div class="border-l-4 border-yellow-500 pl-6 py-2">
+                            <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center gap-2">
+                                <i class="fas fa-flask text-yellow-600"></i>
+                                <span class="translatable" data-key="fertilizer">Fertilizer Application</span>
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm mt-3">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left font-semibold text-gray-700 translatable" data-key="stage">Growth Stage</th>
+                                            <th class="px-4 py-2 text-left font-semibold text-gray-700 translatable" data-key="timing">Timing</th>
+                                            <th class="px-4 py-2 text-left font-semibold text-gray-700 translatable" data-key="fertilizers">Fertilizers</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-100">
+                                        <tr>
+                                            <td class="px-4 py-3 translatable" data-key="prePlanting">Pre-planting</td>
+                                            <td class="px-4 py-3 translatable" data-key="june">June</td>
+                                            <td class="px-4 py-3">Compost 10kg + Neem cake 1kg + Rock phosphate 100g</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 translatable" data-key=" vegetative">Vegetative</td>
+                                            <td class="px-4 py-3 translatable" data-key="sept">September</td>
+                                            <td class="px-4 py-3">NPK 20:10:10 - 50g/plant</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 translatable" data-key="flowering">Flowering stage</td>
+                                            <td class="px-4 py-3 translatable" data-key="jan">January</td>
+                                            <td class="px-4 py-3">NPK 10:20:20 - 75g/plant + Micronutrients</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 translatable" data-key="fruiting">Fruiting stage</td>
+                                            <td class="px-4 py-3 translatable" data-key="may">May-June</td>
+                                            <td class="px-4 py-3">MOP 40g + Urea 30g per plant</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Disease Detection -->
+                <section id="diseaseSection" class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-6">
+                    <h2 class="text-2xl font-serif font-bold text-primary mb-6 translatable" data-key="diseaseDetection">AI Disease Detection</h2>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Upload Area -->
+                        <div>
+                            <div class="upload-area rounded-2xl p-8 text-center bg-green-50/50" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                                <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+                                <i class="fas fa-cloud-upload-alt text-5xl text-primary mb-4"></i>
+                                <h3 class="text-lg font-semibold text-gray-800 mb-2 translatable" data-key="uploadTitle">Upload Crop Image</h3>
+                                <p class="text-sm text-gray-500 mb-4 translatable" data-key="uploadDesc">Click or drag and drop an image of affected plant parts</p>
+                                <button class="bg-primary text-white px-6 py-2 rounded-lg font-medium hover:bg-secondary transition-colors translatable" data-key="selectImage">Select Image</button>
+                            </div>
+                            
+                            <div id="imagePreview" class="hidden mt-4 relative">
+                                <img id="previewImg" class="w-full h-64 object-cover rounded-2xl" src="" alt="Preview">
+                                <button onclick="removeImage()" class="absolute top-2 right-2 bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-red-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Analysis Result -->
+                        <div id="analysisResult" class="disease-result bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-800 text-lg">Capsule Rot (Azhukal)</h3>
+                                    <p class="text-sm text-gray-500">Confidence: 94%</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <h4 class="font-semibold text-gray-700 mb-1 flex items-center gap-2">
+                                        <i class="fas fa-virus text-red-500"></i>
+                                        <span class="translatable" data-key="cause">Cause</span>
+                                    </h4>
+                                    <p class="text-sm text-gray-600">Phytophthora meadii and P. nicotianae - fungal infection favored by high humidity and poor drainage</p>
+                                </div>
+                                
+                                <div>
+                                    <h4 class="font-semibold text-gray-700 mb-1 flex items-center gap-2">
+                                        <i class="fas fa-clipboard-list text-blue-500"></i>
+                                        <span class="translatable" data-key="symptoms">Symptoms</span>
+                                    </h4>
+                                    <ul class="text-sm text-gray-600 list-disc list-inside">
+                                        <li>Water-soaked lesions on capsules</li>
+                                        <li>Premature dropping of capsules</li>
+                                        <li>Rotting of panicles</li>
+                                        <li>Foul odor from affected areas</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="bg-green-100 p-4 rounded-xl">
+                                    <h4 class="font-semibold text-green-800 mb-2 flex items-center gap-2">
+                                        <i class="fas fa-medkit"></i>
+                                        <span class="translatable" data-key="treatment">Treatment & Prevention</span>
+                                    </h4>
+                                    <ul class="text-sm text-green-700 space-y-1">
+                                        <li>• Spray 1% Bordeaux mixture before monsoon</li>
+                                        <li>• Apply Metalaxyl-M 4% + Mancozeb 64% WP</li>
+                                        <li>• Improve drainage in the plantation</li>
+                                        <li>• Remove and destroy infected plant parts</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Market Prices -->
+                <section id="marketSection" class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-serif font-bold text-primary translatable" data-key="liveMarket">Live Market Prices</h2>
+                        <div class="flex gap-2">
+                            <button class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium">Daily</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">Weekly</button>
+                            <button class="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm font-medium hover:bg-gray-200">Monthly</button>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2">
+                            <canvas id="priceChart" height="250"></canvas>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-green-50 p-4 rounded-xl border border-green-200">
+                                <p class="text-sm text-gray-600 mb-1 translatable" data-key="currentPrice">Current Price (Grade A)</p>
+                                <p class="text-3xl font-bold text-primary">₹3,200</p>
+                                <p class="text-sm text-green-600 flex items-center gap-1 mt-1">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+₹150 from yesterday</span>
+                                </p>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-xl">
+                                <p class="text-sm text-gray-600 mb-2 translatable" data-key="priceTrend">Price Trend (30 days)</p>
+                                <div class="flex items-end gap-2 h-20">
+                                    <div class="flex-1 bg-primary/20 rounded-t" style="height: 60%"></div>
+                                    <div class="flex-1 bg-primary/30 rounded-t" style="height: 70%"></div>
+                                    <div class="flex-1 bg-primary/40 rounded-t" style="height: 65%"></div>
+                                    <div class="flex-1 bg-primary/50 rounded-t" style="height: 80%"></div>
+                                    <div class="flex-1 bg-primary/60 rounded-t" style="height: 75%"></div>
+                                    <div class="flex-1 bg-primary/70 rounded-t" style="height: 85%"></div>
+                                    <div class="flex-1 bg-primary rounded-t" style="height: 100%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 border border-gray-200 rounded-xl">
+                                <p class="text-sm font-semibold text-gray-700 mb-2 translatable" data-key="topMarkets">Top Markets Today</p>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Kumily, Kerala</span>
+                                        <span class="font-semibold text-primary">₹3,250</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Bodinayakanur, TN</span>
+                                        <span class="font-semibold text-primary">₹3,180</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Vandiperiyar</span>
+                                        <span class="font-semibold text-primary">₹3,200</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Weather -->
+                <section id="weatherSection" class="weather-card rounded-3xl p-8 text-white mb-6">
+                    <div class="flex justify-between items-start mb-6">
+                        <div>
+                            <h2 class="text-2xl font-serif font-bold mb-1 translatable" data-key="weatherForecast">Weather Forecast</h2>
+                            <p class="text-white/80">Idukki, Kerala</p>
+                        </div>
+                        <div class="text-right">
+                            <i class="fas fa-cloud-rain text-4xl mb-2"></i>
+                            <p class="text-3xl font-bold">24°C</p>
+                            <p class="text-white/80 translatable" data-key="heavyRain">Heavy Rain Expected</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
+                            <p class="text-sm text-white/70 mb-2 translatable" data-key="today">Today</p>
+                            <i class="fas fa-cloud-showers-heavy text-2xl mb-2"></i>
+                            <p class="font-bold">22°C</p>
+                            <p class="text-xs text-white/70">Rain</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
+                            <p class="text-sm text-white/70 mb-2">Thu</p>
+                            <i class="fas fa-cloud-rain text-2xl mb-2"></i>
+                            <p class="font-bold">23°C</p>
+                            <p class="text-xs text-white/70">Showers</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
+                            <p class="text-sm text-white/70 mb-2">Fri</p>
+                            <i class="fas fa-cloud-sun text-2xl mb-2"></i>
+                            <p class="font-bold">25°C</p>
+                            <p class="text-xs text-white/70">Cloudy</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
+                            <p class="text-sm text-white/70 mb-2">Sat</p>
+                            <i class="fas fa-sun text-2xl mb-2"></i>
+                            <p class="font-bold">26°C</p>
+                            <p class="text-xs text-white/70">Sunny</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl p-4 text-center">
+                            <p class="text-sm text-white/70 mb-2">Sun</p>
+                            <i class="fas fa-sun text-2xl mb-2"></i>
+                            <p class="font-bold">27°C</p>
+                            <p class="text-xs text-white/70">Clear</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 bg-white/10 backdrop-blur rounded-xl p-4 flex items-center gap-4">
+                        <i class="fas fa-exclamation-circle text-yellow-300 text-2xl"></i>
+                        <div>
+                            <p class="font-semibold translatable" data-key="weatherAlert">Weather Alert</p>
+                            <p class="text-sm text-white/80 translatable" data-key="alertMsg">Heavy rainfall expected for next 2 days. Ensure proper drainage in cardamom fields to prevent root rot.</p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Maintenance Page for Other Crops -->
+            <div id="maintenanceContent" class="hidden min-h-[60vh] flex items-center justify-center">
+                <div class="text-center max-w-md mx-auto">
+                    <div class="maintenance-illustration mb-6">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h2 class="text-3xl font-serif font-bold text-primary mb-4 translatable" data-key="underMaintenance">Under Maintenance</h2>
+                    <p class="text-gray-600 mb-6 translatable" data-key="maintenanceMsg">
+                        We're currently building comprehensive guidance for this crop. 
+                        Please check back soon or switch to Cardamom for active monitoring.
+                    </p>
+                    <button onclick="switchToCardamom()" class="bg-primary text-white px-8 py-3 rounded-xl font-semibold hover:bg-secondary transition-colors translatable" data-key="switchCardamom">
+                        Switch to Cardamom
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                brand: "CropSense Pro",
+                dashboard: "Dashboard",
+                grades: "Grades & Quality",
+                cultivation: "Cultivation Guide",
+                disease: "Disease Detection",
+                market: "Market Prices",
+                weather: "Weather",
+                cardamom: "Cardamom (ഏലം)",
+                pepper: "Pepper (കുരുമുളക്)",
+                turmeric: "Turmeric (മഞ്ഞൾ)",
+                ginger: "Ginger (ഇഞ്ചി)",
+                welcomeCardamom: "Cardamom Cultivation Center",
+                cardamomSubtitle: "Complete guidance for premium cardamom production",
+                lastUpdated: "Last updated",
+                temp: "Temperature",
+                idealRange: "Ideal: 10-25°C",
+                humidity: "Humidity",
+                idealHumidity: "Ideal: 70-80%",
+                marketPrice: "Market Price",
+                harvest: "Harvest Season",
+                months: "Aug-Oct",
+                daysLeft: "45 days to harvest",
+                cardamomGrades: "Cardamom Grades",
+                viewAll: "View All Details",
+                gradeA: "Alleppey Green",
+                gradeADesc: "Premium quality, bold size, deep green color",
+                gradeB: "Coorg Green",
+                gradeBDesc: "Good quality, medium size, light green",
+                gradeC: "Standard",
+                gradeCDesc: "Regular quality, smaller size, mixed color",
+                size: "Size:",
+                color: "Color:",
+                price: "Price:",
+                deepGreen: "Deep Green",
+                lightGreen: "Light Green",
+                mixed: "Mixed",
+                growingConditions: "Growing Conditions for Grade A",
+                climate: "Climate Requirements",
+                climate1: "• Altitude: 600-1200m above sea level",
+                climate2: "• Temperature: 10-25°C (ideal 18-22°C)",
+                climate3: "• Rainfall: 1500-4000mm annually",
+                climate4: "• Shade: 40-50% shade required",
+                soil: "Soil & Nutrition",
+                soil1: "• Well-drained loamy soil",
+                soil2: "• pH: 5.5-6.5 (slightly acidic)",
+                soil3: "• Rich in organic matter",
+                soil4: "• Good moisture retention",
+                cultivationGuide: "Complete Cultivation Guide",
+                planting: "Planting & Spacing",
+                plantingDesc: "Plant during June-July (monsoon season). Dig pits of 60cm x 60cm x 60cm at a spacing of 2m x 2m. Fill with topsoil mixed with 10-15kg compost and 100g rock phosphate.",
+                proTip: "💡 Pro Tip:",
+                plantingTip: "Plant at the onset of monsoon for better establishment. Maintain 30-40% shade using artificial shade or forest trees.",
+                irrigation: "Irrigation Schedule",
+                summer: "Summer (Mar-May)",
+                summerIrr: "Every 7-10 days",
+                monsoon: "Monsoon (Jun-Sep)",
+                monsoonIrr: "Minimal/No irrigation",
+                drainage: "Ensure drainage",
+                winter: "Winter (Oct-Feb)",
+                winterIrr: "Every 15-20 days",
+                fertilizer: "Fertilizer Application",
+                stage: "Growth Stage",
+                timing: "Timing",
+                fertilizers: "Fertilizers",
+                prePlanting: "Pre-planting",
+                june: "June",
+                vegetative: "Vegetative",
+                sept: "September",
+                flowering: "Flowering stage",
+                jan: "January",
+                fruiting: "Fruiting stage",
+                may: "May-June",
+                diseaseDetection: "AI Disease Detection",
+                uploadTitle: "Upload Crop Image",
+                uploadDesc: "Click or drag and drop an image of affected plant parts",
+                selectImage: "Select Image",
+                cause: "Cause",
+                symptoms: "Symptoms",
+                treatment: "Treatment & Prevention",
+                liveMarket: "Live Market Prices",
+                currentPrice: "Current Price (Grade A)",
+                priceTrend: "Price Trend (30 days)",
+                topMarkets: "Top Markets Today",
+                weatherForecast: "Weather Forecast",
+                heavyRain: "Heavy Rain Expected",
+                today: "Today",
+                weatherAlert: "Weather Alert",
+                alertMsg: "Heavy rainfall expected for next 2 days. Ensure proper drainage in cardamom fields to prevent root rot.",
+                underMaintenance: "Under Maintenance",
+                maintenanceMsg: "We're currently building comprehensive guidance for this crop. Please check back soon or switch to Cardamom for active monitoring.",
+                switchCardamom: "Switch to Cardamom"
+            },
+            ml: {
+                brand: "ക്രോപ്സെൻസ് പ്രോ",
+                dashboard: "ഡാഷ്ബോർഡ്",
+                grades: "ഗ്രേഡുകളും ഗുണനിലവാരവും",
+                cultivation: "കൃഷി മാർഗ്ഗനിർദ്ദേശം",
+                disease: "രോഗ കണ്ടെത്തൽ",
+                market: "വിപണി വിലകൾ",
+                weather: "കാലാവസ്ഥ",
+                cardamom: "Cardamom (ഏലം)",
+                pepper: "Pepper (കുരുമുളക്)",
+                turmeric: "Turmeric (മഞ്ഞൾ)",
+                ginger: "Ginger (ഇഞ്ചി)",
+                welcomeCardamom: "ഏലം കൃഷി കേന്ദ്രം",
+                cardamomSubtitle: "പ്രീമിയം ഏലം ഉൽപാദനത്തിനുള്ള പൂർണ്ണ മാർഗ്ഗനിർദ്ദേശം",
+                lastUpdated: "അവസാനമായി പുതുക്കിയത്",
+                temp: "താപനില",
+                idealRange: "ആദർശം: 10-25°C",
+                humidity: "ആർദ്രത",
+                idealHumidity: "ആദർശം: 70-80%",
+                marketPrice: "വിപണി വില",
+                harvest: "വിളവെടുപ്പ് സീസൺ",
+                months: "ഓഗ-ഒക്ടോ",
+                daysLeft: "വിളവെടുപ്പിന് 45 ദിവസം",
+                cardamomGrades: "ഏലം ഗ്രേഡുകൾ",
+                viewAll: "എല്ലാ വിശദാംശങ്ങളും കാണുക",
+                gradeA: "ആലപ്പുഴ ഗ്രീൻ",
+                gradeADesc: "പ്രീമിയം ഗുണനിലവാരം, വലിയ വലിപ്പം, തവിട്ടുപച്ച നിറം",
+                gradeB: "കൂർഗ് ഗ്രീൻ",
+                gradeBDesc: "നല്ല ഗുണനിലവാരം, മീഡിയം വലിപ്പം, ഇളം പച്ച",
+                gradeC: "സ്റ്റാൻഡേർഡ്",
+                gradeCDesc: "സാധാരണ ഗുണനിലവാരം, ചെറിയ വലിപ്പം, മിശ്ര നിറം",
+                size: "വലിപ്പം:",
+                color: "നിറം:",
+                price: "വില:",
+                deepGreen: "തവിട്ടുപച്ച",
+                lightGreen: "ഇളം പച്ച",
+                mixed: "മിശ്രിതം",
+                growingConditions: "ഗ്രേഡ് A-യ്ക്കുള്ള വളർത്തൽ ക്രമീകരണങ്ങൾ",
+                climate: "കാലാവസ്ഥാ ആവശ്യകതകൾ",
+                climate1: "• ഉയരം: കടലിനടുത്ത് 600-1200 മീറ്റർ",
+                climate2: "• താപനില: 10-25°C (ആദർശം 18-22°C)",
+                climate3: "• മഴ: വാർഷികം 1500-4000 മില്ലിമീറ്റർ",
+                climate4: "• തണല്: 40-50% തണല് ആവശ്യമാണ്",
+                soil: "മണ്ണും പോഷണവും",
+                soil1: "• നന്നായി ഊറുന്ന ലോമി മണ്ണ്",
+                soil2: "• pH: 5.5-6.5 (അല്പം ആസിഡിക്)",
+                soil3: "• ജൈവപദാർത്ഥത്തിൽ സമ്പുഷ്ടം",
+                soil4: "• നല്ല ഈർപ്പ നിലനിർത്തൽ",
+                cultivationGuide: "പൂർണ്ണ കൃഷി മാർഗ്ഗനിർദ്ദേശം",
+                planting: "നടൽ & അകലം",
+                plantingDesc: "ജൂൺ-ജൂലൈ മാസങ്ങളിൽ (മൺസൂൺ സീസണിൽ) നടുക. 2 മീറ്റർ x 2 മീറ്റർ അകലത്തിൽ 60 സെമീ x 60 സെമീ x 60 സെമീ കുഴികൾ തയ്യാറാക്കുക. 10-15 കിലോ കമ്പോസ്റ്റ്, 100 ഗ്രാം റോക്ക് ഫോസ്ഫേറ്റ് എന്നിവ ചേർത്ത മേൽമണ്ണ് നിറയ്ക്കുക.",
+                proTip: "💡 പ്രൊ ടിപ്പ്:",
+                plantingTip: "മികച്ച സ്ഥാപനത്തിന് മൺസൂണിന്റെ തുടക്കത്തിൽ നടുക. കൃത്രിമ തണലോ വനമരങ്ങളോ ഉപയോഗിച്ച് 30-40% തണല് നിലനിർത്തുക.",
+                irrigation: "ജലസേചന ഷെഡ്യൂൾ",
+                summer: "വേനൽ (മാർ-മേയ്)",
+                summerIrr: "ഓരോ 7-10 ദിവസവും",
+                monsoon: "മൺസൂൺ (ജൂൺ-സെപ്)",
+                monsoonIrr: "കുറവ്/ജലസേചനം ഇല്ല",
+                drainage: "ഡ്രെയിനേജ് ഉറപ്പാക്കുക",
+                winter: "ശീതകാലം (ഒക്ടോ-ഫെബ്)",
+                winterIrr: "ഓരോ 15-20 ദിവസവും",
+                fertilizer: "വളപ്രയോഗം",
+                stage: "വളർച്ച ഘട്ടം",
+                timing: "സമയം",
+                fertilizers: "വളങ്ങൾ",
+                prePlanting: "നടുന്നതിന് മുമ്പ്",
+                june: "ജൂൺ",
+                vegetative: "വെജിറ്റേറ്റീവ്",
+                sept: "സെപ്റ്റംബർ",
+                flowering: "പൂക്കുന്ന ഘട്ടം",
+                jan: "ജനുവരി",
+                fruiting: "കായ്ക്കുന്ന ഘട്ടം",
+                may: "മേയ്-ജൂൺ",
+                diseaseDetection: "AI രോഗ കണ്ടെത്തൽ",
+                uploadTitle: "വിള ചിത്രം അപ്‌ലോഡ് ചെയ്യുക",
+                uploadDesc: "ബാധിച്ച സസ്യഭാഗങ്ങളുടെ ചിത്രം ക്ലിക്ക് ചെയ്യുക അല്ലെങ്കിൽ ഡ്രാഗ് ചെയ്ത് വിടുക",
+                selectImage: "ചിത്രം തിരഞ്ഞെടുക്കുക",
+                cause: "കാരണം",
+                symptoms: "ലക്ഷണങ്ങൾ",
+                treatment: "ചികിത്സയും തടയലും",
+                liveMarket: "തത്സമയ വിപണി വിലകൾ",
+                currentPrice: "നിലവിലെ വില (ഗ്രേഡ് A)",
+                priceTrend: "വില ട്രെൻഡ് (30 ദിവസം)",
+                topMarkets: "ഇന്നത്തെ മികച്ച വിപണികൾ",
+                weatherForecast: "കാലാവസ്ഥാ പ്രവചനം",
+                heavyRain: "കനത്ത മഴക്ക് സാധ്യത",
+                today: "ഇന്ന്",
+                weatherAlert: "കാലാവസ്ഥാ മുന്നറിയിപ്പ്",
+                alertMsg: "അടുത്ത 2 ദിവസം കനത്ത മഴക്ക് സാധ്യത. റൂട്ട് റോട്ട് തടയാൻ ഏലം കൃഷിയിൽ ശരിയായ ഡ്രെയിനേജ് ഉറപ്പാക്കുക.",
+                underMaintenance: "പരിധിയിൽ പരിപാലനം",
+                maintenanceMsg: "ഈ വിളയ്ക്ക് സമഗ്ര മാർഗ്ഗനിർദ്ദേശം നിർമ്മിക്കുന്നതിൽ ഞങ്ങൾ ഇപ്പോൾ ഉണ്ട്. ദയവായി ഉടൻ തിരികെ പരിശോധിക്കുക അല്ലെങ്കിൽ സജീവ നിരീക്ഷണത്തിന് ഏലത്തിലേക്ക് മാറുക.",
+                switchCardamom: "ഏലത്തിലേക്ക് മാറുക"
+            }
+        };
+
+        let currentLang = localStorage.getItem('language') || 'en';
+        let currentCrop = 'cardamom';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateLanguageUI();
+            updateContent();
+            initChart();
+            
+            // Set current date
+            const date = new Date();
+            document.getElementById('currentDate').textContent = date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        });
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ml' : 'en';
+            localStorage.setItem('language', currentLang);
+            updateLanguageUI();
+            updateContent();
+        }
+
+        function updateLanguageUI() {
+            const toggle = document.getElementById('langToggle');
+            const ball = document.getElementById('langBall');
+            
+            if (currentLang === 'ml') {
+                toggle.classList.add('active');
+                ball.textContent = 'ML';
+                document.body.setAttribute('lang', 'ml');
+            } else {
+                toggle.classList.remove('active');
+                ball.textContent = 'EN';
+                document.body.setAttribute('lang', 'en');
+            }
+        }
+
+        function updateContent() {
+            const texts = translations[currentLang];
+            document.querySelectorAll('.translatable').forEach(element => {
+                const key = element.getAttribute('data-key');
+                if (texts[key]) {
+                    element.textContent = texts[key];
+                }
+            });
+        }
+
+        function handleCropChange(crop) {
+            currentCrop = crop;
+            const cardamomContent = document.getElementById('cardamomContent');
+            const maintenanceContent = document.getElementById('maintenanceContent');
+            const selector = document.getElementById('cropSelector');
+            
+            if (crop === 'cardamom') {
+                cardamomContent.classList.remove('hidden');
+                maintenanceContent.classList.add('hidden');
+                selector.value = 'cardamom';
+            } else {
+                cardamomContent.classList.add('hidden');
+                maintenanceContent.classList.remove('hidden');
+                maintenanceContent.classList.add('fade-in');
+            }
+        }
+
+        function switchToCardamom() {
+            handleCropChange('cardamom');
+        }
+
+        function selectGrade(grade) {
+            document.querySelectorAll('.grade-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Update details based on grade
+            const details = document.getElementById('gradeDetails');
+            const title = details.querySelector('h3');
+            if (currentLang === 'ml') {
+                title.textContent = `ഗ്രേഡ് ${grade}-നുള്ള വളർത്തൽ ക്രമീകരണങ്ങൾ`;
+            } else {
+                title.textContent = `Growing Conditions for Grade ${grade}`;
+            }
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('previewImg').src = e.target.result;
+                    document.getElementById('imagePreview').classList.remove('hidden');
+                    document.getElementById('uploadArea').classList.add('hidden');
+                    
+                    // Simulate AI analysis
+                    setTimeout(() => {
+                        document.getElementById('analysisResult').classList.add('show');
+                    }, 1500);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('imagePreview').classList.add('hidden');
+            document.getElementById('uploadArea').classList.remove('hidden');
+            document.getElementById('analysisResult').classList.remove('show');
+            document.getElementById('fileInput').value = '';
+        }
+
+        function showSection(section) {
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Scroll to section
+            const element = document.getElementById(section + 'Section');
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('priceChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Price (₹/kg)',
+                        data: [2800, 2750, 2900, 3100, 3050, 2950, 2850, 2900, 3000, 3200, 3150, 3200],
+                        borderColor: '#1a4d2e',
+                        backgroundColor: 'rgba(26, 77, 46, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
